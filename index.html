@@ -1,0 +1,817 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Centro de Atención Técnica</title>
+
+<style>
+:root {
+  --primary: #123b70;
+  --secondary: #1769aa;
+  --bg: #f2f5fa;
+  --text: #243247;
+  --green: #16845b;
+  --red: #c43d48;
+  --border: #e1e7ef;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+}
+
+header {
+  background: linear-gradient(120deg,#102c50,#1769aa);
+  color: white;
+  padding: 25px 7%;
+}
+
+.header-content {
+  max-width: 1200px;
+  margin: auto;
+}
+
+header h1 {
+  margin: 0 0 8px;
+  font-size: 25px;
+}
+
+header p {
+  margin: 0;
+  color: #d8e9ff;
+}
+
+.container {
+  max-width: 1200px;
+  margin: 30px auto;
+  padding: 0 20px;
+}
+
+.section-title {
+  margin-bottom: 18px;
+}
+
+.services {
+  display: grid;
+  grid-template-columns: repeat(auto-fit,minmax(170px,1fr));
+  gap: 15px;
+}
+
+.service {
+  background: white;
+  border: 1px solid var(--border);
+  padding: 22px 15px;
+  border-radius: 12px;
+  cursor: pointer;
+  text-align: center;
+  transition: .2s;
+}
+
+.service:hover {
+  transform: translateY(-4px);
+  border-color: var(--secondary);
+  box-shadow: 0 5px 18px #123b7018;
+}
+
+.service .emoji {
+  font-size: 32px;
+  display: block;
+  margin-bottom: 10px;
+}
+
+.service strong {
+  display: block;
+  font-size: 15px;
+}
+
+.service small {
+  color: #738096;
+  display: block;
+  margin-top: 7px;
+}
+
+.workspace {
+  background: white;
+  margin-top: 30px;
+  padding: 25px;
+  border-radius: 14px;
+  border: 1px solid var(--border);
+  display: none;
+}
+
+.workspace.active { display: block; }
+
+.top-flow {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.progress {
+  height: 7px;
+  background: #e8edf4;
+  border-radius: 20px;
+  margin: 20px 0;
+  overflow: hidden;
+}
+
+.progress-bar {
+  height: 100%;
+  width: 0%;
+  background: var(--secondary);
+  transition: .3s;
+}
+
+.step-number {
+  color: var(--secondary);
+  font-size: 12px;
+  font-weight: bold;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.question {
+  font-size: 23px;
+  line-height: 1.4;
+  margin: 12px 0;
+}
+
+.description {
+  color: #6d788a;
+  line-height: 1.6;
+}
+
+.instruction {
+  background: #eef5ff;
+  border-left: 4px solid var(--secondary);
+  padding: 17px;
+  border-radius: 7px;
+  margin: 20px 0;
+  line-height: 1.6;
+}
+
+.alert {
+  background: #fff6e5;
+  border-left: 4px solid #e4a42b;
+  padding: 15px;
+  border-radius: 7px;
+  margin: 15px 0;
+  line-height: 1.5;
+}
+
+.actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 20px;
+}
+
+button {
+  border: none;
+  border-radius: 8px;
+  padding: 13px 20px;
+  font-size: 14px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.btn-primary {
+  background: var(--secondary);
+  color: white;
+}
+
+.btn-success {
+  background: var(--green);
+  color: white;
+}
+
+.btn-danger {
+  background: var(--red);
+  color: white;
+}
+
+.btn-light {
+  background: #edf1f6;
+  color: #34445b;
+}
+
+button:hover { opacity: .88; }
+
+.history {
+  margin-top: 25px;
+  border-top: 1px solid var(--border);
+  padding-top: 15px;
+}
+
+.history small { color: #778398; }
+
+.history-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.history-item {
+  background: #edf3fa;
+  border-radius: 20px;
+  padding: 7px 12px;
+  font-size: 12px;
+}
+
+.hidden { display: none; }
+
+footer {
+  text-align: center;
+  color: #8490a2;
+  font-size: 12px;
+  padding: 30px;
+}
+
+@media(max-width:600px) {
+  header { padding: 22px 20px; }
+  .question { font-size: 20px; }
+  .workspace { padding: 18px; }
+  .actions button { flex: 1; }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="header-content">
+    <h1>🎧 CENTRO DE ATENCIÓN TÉCNICA</h1>
+    <p>Plataforma interactiva de procedimientos y flujos de atención</p>
+  </div>
+</header>
+
+<main class="container">
+
+  <h2 class="section-title">Selecciona el servicio</h2>
+  <p class="description">
+    Selecciona el servicio que presenta inconvenientes para iniciar
+    el procedimiento de atención.
+  </p>
+
+  <div class="services">
+
+    <div class="service" onclick="startFlow('internet')">
+      <span class="emoji">🌐</span>
+      <strong>INTERNET</strong>
+      <small>Conexión y velocidad</small>
+    </div>
+
+    <div class="service" onclick="startFlow('iptv')">
+      <span class="emoji">📺</span>
+      <strong>IPTV</strong>
+      <small>Señal y funcionamiento</small>
+    </div>
+
+    <div class="service" onclick="startFlow('cable')">
+      <span class="emoji">📡</span>
+      <strong>CABLE DIGITAL</strong>
+      <small>Imagen y señal</small>
+    </div>
+
+    <div class="service" onclick="startFlow('video')">
+      <span class="emoji">🎬</span>
+      <strong>CLARO VIDEO</strong>
+      <small>Aplicativo y acceso</small>
+    </div>
+
+    <div class="service" onclick="startFlow('smarthome')">
+      <span class="emoji">🏠</span>
+      <strong>SMART HOME</strong>
+      <small>Equipos y conexión</small>
+    </div>
+
+    <div class="service" onclick="startFlow('miclaro')">
+      <span class="emoji">📱</span>
+      <strong>MI CLARO</strong>
+      <small>Gestiones y aplicativo</small>
+    </div>
+
+  </div>
+
+  <section class="workspace" id="workspace">
+
+    <div class="top-flow">
+      <div>
+        <span class="step-number" id="serviceName">SERVICIO</span>
+        <h2 id="flowTitle">Flujo de atención</h2>
+      </div>
+      <button class="btn-light" onclick="resetFlow()">↻ Reiniciar</button>
+    </div>
+
+    <div class="progress">
+      <div class="progress-bar" id="progressBar"></div>
+    </div>
+
+    <div id="flowContent"></div>
+
+    <div class="history">
+      <small>RECORRIDO DE ATENCIÓN</small>
+      <div class="history-list" id="historyList"></div>
+    </div>
+
+  </section>
+
+</main>
+
+<footer>
+  Herramienta de apoyo para capacitación y atención técnica.
+  Los procedimientos deben validarse con los manuales vigentes.
+</footer>
+
+<script>
+
+// =======================================
+// BASE DE DATOS DE LOS FLUJOS
+// =======================================
+
+const flows = {
+
+  internet: {
+    name: "INTERNET",
+    title: "Diagnóstico de Internet",
+    start: "inicio",
+    steps: {
+
+      inicio: {
+        type: "info",
+        title: "Identificar el inconveniente",
+        description: "Confirma con el cliente qué problema presenta su servicio.",
+        instruction: "Identifica si el inconveniente corresponde a falta de conexión, lentitud o intermitencia.",
+        next: "conexion"
+      },
+
+      conexion: {
+        type: "question",
+        title: "¿El cliente presenta conexión a Internet?",
+        description: "Valida si puede navegar desde sus dispositivos.",
+        yes: "navegacion",
+        no: "router"
+      },
+
+      navegacion: {
+        type: "question",
+        title: "¿La navegación funciona correctamente?",
+        description: "Verifica la experiencia de navegación del cliente.",
+        yes: "solucionado",
+        no: "velocidad"
+      },
+
+      router: {
+        type: "info",
+        title: "Validación del router",
+        instruction: "Verifica el estado del equipo, indicadores luminosos, conexiones y niveles de señal según la tecnología del servicio.",
+        next: "router2"
+      },
+
+      router2: {
+        type: "question",
+        title: "¿Se identifica una incidencia en las validaciones?",
+        yes: "incidencia",
+        no: "prueba"
+      },
+
+      velocidad: {
+        type: "info",
+        title: "Validación de velocidad",
+        instruction: "Realiza la prueba de velocidad siguiendo el procedimiento vigente. Considera las condiciones de conexión y el equipo utilizado.",
+        next: "velocidad2"
+      },
+
+      velocidad2: {
+        type: "question",
+        title: "¿La velocidad cumple con los parámetros establecidos?",
+        yes: "solucionado",
+        no: "incidencia"
+      },
+
+      prueba: {
+        type: "question",
+        title: "¿El servicio se recupera después de las validaciones?",
+        yes: "solucionado",
+        no: "incidencia"
+      },
+
+      incidencia: {
+        type: "info",
+        title: "Gestionar incidencia",
+        instruction: "Si los descartes no permiten solucionar el inconveniente, continúa con el procedimiento de escalamiento y generación de SOT según el motivo correcto.",
+        next: "cierre"
+      },
+
+      solucionado: {
+        type: "result",
+        status: "success",
+        title: "Servicio solucionado",
+        instruction: "Confirma con el cliente que el servicio funciona correctamente. Registra las validaciones y gestiona el cierre según el procedimiento vigente."
+      },
+
+      cierre: {
+        type: "result",
+        status: "warning",
+        title: "Continuar con gestión técnica",
+        instruction: "Registra las pruebas realizadas, identifica el motivo correcto y genera la SOT si corresponde."
+      }
+
+    }
+  },
+
+  iptv: {
+    name: "IPTV",
+    title: "Diagnóstico IPTV",
+    start: "inicio",
+    steps: {
+      inicio: {
+        type: "info",
+        title: "Identificar inconveniente IPTV",
+        instruction: "Confirma si presenta falta de señal, problemas de imagen, aplicativos o funcionamiento del decodificador.",
+        next: "senal"
+      },
+      senal: {
+        type: "question",
+        title: "¿El decodificador enciende correctamente?",
+        yes: "imagen",
+        no: "equipo"
+      },
+      equipo: {
+        type: "info",
+        title: "Validar funcionamiento del equipo",
+        instruction: "Revisa alimentación eléctrica, conexiones y estado del equipo.",
+        next: "recuperacion"
+      },
+      recuperacion: {
+        type: "question",
+        title: "¿Se recuperó el funcionamiento?",
+        yes: "solucionado",
+        no: "escalamiento"
+      },
+      imagen: {
+        type: "question",
+        title: "¿El cliente visualiza los canales correctamente?",
+        yes: "solucionado",
+        no: "escalamiento"
+      },
+      solucionado: {
+        type: "result",
+        status: "success",
+        title: "IPTV solucionado",
+        instruction: "Confirma el funcionamiento del servicio y registra la atención."
+      },
+      escalamiento: {
+        type: "result",
+        status: "warning",
+        title: "Continuar con diagnóstico técnico",
+        instruction: "Ejecuta las validaciones correspondientes en las herramientas autorizadas y genera SOT si corresponde."
+      }
+    }
+  },
+
+  cable: {
+    name: "CABLE DIGITAL",
+    title: "Diagnóstico Cable Digital",
+    start: "inicio",
+    steps: {
+      inicio: {
+        type: "info",
+        title: "Identificar inconveniente",
+        instruction: "Determina si presenta falta de señal, canales ausentes o problemas de imagen.",
+        next: "senal"
+      },
+      senal: {
+        type: "question",
+        title: "¿El televisor recibe señal?",
+        yes: "canales",
+        no: "conexiones"
+      },
+      conexiones: {
+        type: "info",
+        title: "Validar conexiones",
+        instruction: "Revisa las conexiones del servicio y el estado del equipo.",
+        next: "recuperacion"
+      },
+      recuperacion: {
+        type: "question",
+        title: "¿Se recuperó la señal?",
+        yes: "solucionado",
+        no: "escalamiento"
+      },
+      canales: {
+        type: "question",
+        title: "¿Visualiza los canales contratados?",
+        yes: "solucionado",
+        no: "escalamiento"
+      },
+      solucionado: {
+        type: "result",
+        status: "success",
+        title: "Servicio solucionado",
+        instruction: "Confirma con el cliente la correcta visualización de los canales."
+      },
+      escalamiento: {
+        type: "result",
+        status: "warning",
+        title: "Escalamiento técnico",
+        instruction: "Continúa con el procedimiento de diagnóstico y tipificación correspondiente."
+      }
+    }
+  },
+
+  video: {
+    name: "CLARO VIDEO",
+    title: "Diagnóstico Claro Video",
+    start: "inicio",
+    steps: {
+      inicio: {
+        type: "info",
+        title: "Identificar problema de acceso",
+        instruction: "Confirma si el inconveniente corresponde al ingreso, reproducción o funcionamiento de la aplicación.",
+        next: "acceso"
+      },
+      acceso: {
+        type: "question",
+        title: "¿El cliente puede ingresar a Claro Video?",
+        yes: "reproduccion",
+        no: "credenciales"
+      },
+      credenciales: {
+        type: "info",
+        title: "Validar acceso",
+        instruction: "Verifica las condiciones de acceso y sigue el procedimiento vigente de recuperación.",
+        next: "recuperacion"
+      },
+      reproduccion: {
+        type: "question",
+        title: "¿Puede reproducir contenido?",
+        yes: "solucionado",
+        no: "recuperacion"
+      },
+      recuperacion: {
+        type: "question",
+        title: "¿Se solucionó el inconveniente?",
+        yes: "solucionado",
+        no: "escalamiento"
+      },
+      solucionado: {
+        type: "result",
+        status: "success",
+        title: "Aplicativo operativo",
+        instruction: "Confirma el ingreso y la reproducción con el cliente."
+      },
+      escalamiento: {
+        type: "result",
+        status: "warning",
+        title: "Continuar diagnóstico",
+        instruction: "Registra el error presentado y gestiona según el procedimiento vigente."
+      }
+    }
+  },
+
+  smarthome: {
+    name: "SMART HOME",
+    title: "Diagnóstico Smart Home",
+    start: "inicio",
+    steps: {
+      inicio: {
+        type: "info",
+        title: "Identificar inconveniente",
+        instruction: "Determina si presenta problemas para visualizar equipos, vincularlos o modificar configuraciones.",
+        next: "equipos"
+      },
+      equipos: {
+        type: "question",
+        title: "¿Los equipos aparecen en la aplicación?",
+        yes: "gestion",
+        no: "homologacion"
+      },
+      homologacion: {
+        type: "info",
+        title: "Validar homologación",
+        instruction: "Comprueba si el equipo se encuentra homologado y cumple las condiciones de compatibilidad.",
+        next: "compatible"
+      },
+      compatible: {
+        type: "question",
+        title: "¿El equipo está homologado?",
+        yes: "recuperacion",
+        no: "escalamiento"
+      },
+      gestion: {
+        type: "question",
+        title: "¿Puede realizar la gestión solicitada?",
+        yes: "solucionado",
+        no: "recuperacion"
+      },
+      recuperacion: {
+        type: "question",
+        title: "¿Se solucionó el inconveniente?",
+        yes: "solucionado",
+        no: "escalamiento"
+      },
+      solucionado: {
+        type: "result",
+        status: "success",
+        title: "Gestión completada",
+        instruction: "Valida con el cliente el funcionamiento de la aplicación."
+      },
+      escalamiento: {
+        type: "result",
+        status: "warning",
+        title: "Continuar validación técnica",
+        instruction: "Sigue el procedimiento autorizado para equipos no homologados o inconvenientes persistentes."
+      }
+    }
+  },
+
+  miclaro: {
+    name: "MI CLARO",
+    title: "Diagnóstico Mi Claro",
+    start: "inicio",
+    steps: {
+      inicio: {
+        type: "info",
+        title: "Identificar gestión",
+        instruction: "Identifica si el cliente presenta inconvenientes de ingreso, consulta de recibos, pagos o gestiones.",
+        next: "acceso"
+      },
+      acceso: {
+        type: "question",
+        title: "¿Puede ingresar a Mi Claro?",
+        yes: "gestion",
+        no: "recuperacion"
+      },
+      gestion: {
+        type: "question",
+        title: "¿Puede realizar la gestión solicitada?",
+        yes: "solucionado",
+        no: "recuperacion"
+      },
+      recuperacion: {
+        type: "question",
+        title: "¿Se recuperó el acceso o funcionamiento?",
+        yes: "solucionado",
+        no: "escalamiento"
+      },
+      solucionado: {
+        type: "result",
+        status: "success",
+        title: "Gestión completada",
+        instruction: "Confirma con el cliente que puede utilizar la aplicación."
+      },
+      escalamiento: {
+        type: "result",
+        status: "warning",
+        title: "Gestionar incidencia",
+        instruction: "Registra el inconveniente y continúa según el procedimiento de soporte vigente."
+      }
+    }
+  }
+
+};
+
+// =======================================
+// MOTOR INTERACTIVO
+// =======================================
+
+let currentService = null;
+let currentStep = null;
+let history = [];
+
+const workspace = document.getElementById("workspace");
+const content = document.getElementById("flowContent");
+
+function startFlow(service) {
+  currentService = flows[service];
+  currentStep = currentService.start;
+  history = [];
+
+  workspace.classList.add("active");
+  document.getElementById("serviceName").textContent =
+    currentService.name;
+
+  document.getElementById("flowTitle").textContent =
+    currentService.title;
+
+  renderStep();
+
+  workspace.scrollIntoView({
+    behavior: "smooth",
+    block: "start"
+  });
+}
+
+function renderStep() {
+  const step = currentService.steps[currentStep];
+
+  if (!step) {
+    content.innerHTML = "<p>Flujo no disponible.</p>";
+    return;
+  }
+
+  const index = Object.keys(currentService.steps).indexOf(currentStep);
+  const total = Object.keys(currentService.steps).length;
+
+  document.getElementById("progressBar").style.width =
+    ((history.length + 1) / total * 100) + "%";
+
+  let html = `
+    <span class="step-number">PASO ${history.length + 1}</span>
+    <h2 class="question">${step.title}</h2>
+    ${step.description ? `<p class="description">${step.description}</p>` : ""}
+    ${step.instruction ? `<div class="instruction">${step.instruction}</div>` : ""}
+  `;
+
+  if (step.type === "question") {
+    html += `
+      <p><strong>Selecciona el resultado de la validación:</strong></p>
+      <div class="actions">
+        <button class="btn-success" onclick="goTo('${step.yes}','SÍ')">
+          ✓ SÍ
+        </button>
+        <button class="btn-danger" onclick="goTo('${step.no}','NO')">
+          ✕ NO
+        </button>
+      </div>
+    `;
+  }
+
+  if (step.type === "info") {
+    html += `
+      <div class="actions">
+        <button class="btn-primary" onclick="goTo('${step.next}','Continuar')">
+          Continuar →
+        </button>
+      </div>
+    `;
+  }
+
+  if (step.type === "result") {
+    const success = step.status === "success";
+
+    html += `
+      <div class="alert">
+        <strong>${success ? "✓ RESULTADO: SOLUCIONADO" : "⚠ RESULTADO: PENDIENTE DE GESTIÓN"}</strong>
+        <p>${step.instruction}</p>
+      </div>
+      <div class="actions">
+        <button class="btn-primary" onclick="resetFlow()">
+          Finalizar y volver al menú
+        </button>
+      </div>
+    `;
+  }
+
+  content.innerHTML = html;
+  renderHistory();
+}
+
+function goTo(next, answer) {
+  history.push({
+    step: currentStep,
+    answer: answer
+  });
+
+  currentStep = next;
+  renderStep();
+}
+
+function renderHistory() {
+  const list = document.getElementById("historyList");
+
+  list.innerHTML = history.map((item, index) => `
+    <span class="history-item">
+      ${index + 1}. ${currentService.steps[item.step].title} → ${item.answer}
+    </span>
+  `).join("");
+}
+
+function resetFlow() {
+  workspace.classList.remove("active");
+  currentService = null;
+  currentStep = null;
+  history = [];
+
+  document.getElementById("progressBar").style.width = "0%";
+
+  window.scrollTo({
+    top: 0,
+    behavior: "smooth"
+  });
+}
+
+</script>
+
+</body>
+</html>
