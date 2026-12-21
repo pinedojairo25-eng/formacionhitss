@@ -27,9 +27,10 @@ body {
 }
 
 header {
-  background: linear-gradient(120deg,#102c50,#1769aa);
-  color: white;
+  background: linear-gradient(115deg,#050505 0%,#171717 58%,#9f0b25 100%) !important;
+  color: #ffffff !important;
   padding: 25px 7%;
+  border-bottom: 4px solid #e31837;
 }
 
 .header-content {
@@ -44,7 +45,7 @@ header h1 {
 
 header p {
   margin: 0;
-  color: #d8e9ff;
+  color: #f3cbd2 !important;
 }
 
 .container {
@@ -287,7 +288,8 @@ header p { color: #f0dadd; }
   border: 1px solid #60303a;
 }
 footer { color: #999999; }
-.home-screen.hidden { display: none; }
+.home-screen.hidden { display: none !important; }
+#portalApp.hidden { display: none !important; }
 .home-screen {
   min-height: calc(100vh - 120px);
   display: flex;
@@ -383,6 +385,55 @@ footer { color: #999999; }
   .home-screen { min-height: calc(100vh - 100px); }
 }
 
+
+/* TEMA PRINCIPAL HITSS: ROJO + NEGRO */
+html, body {
+  min-height: 100%;
+  background: #101010 !important;
+  color: #f5f5f5 !important;
+}
+body { background-color: #101010 !important; }
+header {
+  background: linear-gradient(115deg,#050505 0%,#171717 58%,#9f0b25 100%) !important;
+  color: #fff !important;
+  border-bottom: 4px solid #e31837 !important;
+}
+header h1 { color: #fff !important; }
+header p { color: #f3cbd2 !important; }
+.service, .workspace {
+  background: #1b1b1b !important;
+  color: #f5f5f5 !important;
+  border: 1px solid #3b3b3b !important;
+}
+.service strong, .workspace h2, .section-title { color: #fff !important; }
+.service small, .description, .history small { color: #c2c2c2 !important; }
+.instruction {
+  background: #2a171b !important;
+  color: #ffeef1 !important;
+  border-left: 4px solid #e31837 !important;
+}
+.alert {
+  background: #302414 !important;
+  color: #fff1d7 !important;
+}
+.btn-primary, .btn-danger, .btn-enter {
+  background: #c8102e !important;
+  color: #fff !important;
+}
+.btn-light, .portal-nav button {
+  background: #303030 !important;
+  color: #fff !important;
+  border: 1px solid #555 !important;
+}
+.history-item {
+  background: #302024 !important;
+  color: #ffeef1 !important;
+  border: 1px solid #63313b !important;
+}
+.progress { background: #3a3a3a !important; }
+.progress-bar { background: #e31837 !important; }
+footer { color: #a8a8a8 !important; }
+
 </style>
 </head>
 
@@ -390,7 +441,7 @@ footer { color: #999999; }
 
 <header>
   <div class="header-content">
-    <h1>🎧 PORTAL DE CONOCIMIENTOS HITSS</h1>
+    <h1>📚 PORTAL DE CONOCIMIENTOS HITSS</h1>
     <p>Plataforma interactiva de procedimientos y flujos de atención</p>
   </div>
 </header>
