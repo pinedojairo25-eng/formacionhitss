@@ -787,6 +787,199 @@ body {
   background-repeat: no-repeat !important;
 }
 #portalApp { background-color: transparent !important; }
+
+/* ==========================================================
+   REFINAMIENTO CORPORATIVO HITSS
+   Se conserva la estructura, contenido, logos y fondo original.
+   Solo se suaviza la paleta y el acabado visual.
+   ========================================================== */
+:root {
+  --hitss-red: #c8102e;
+  --hitss-red-soft: #f8e9ec;
+  --hitss-black: #171717;
+  --hitss-white: #ffffff;
+  --hitss-gray: #f4f4f4;
+  --hitss-line: #e5e5e5;
+  --hitss-muted: #666666;
+}
+
+html, body {
+  color: var(--hitss-black) !important;
+  background-color: #fff !important;
+  font-family: Arial, Helvetica, sans-serif !important;
+}
+
+/* Encabezado claro: conserva posición y logos */
+.brand-header {
+  background: rgba(255,255,255,.97) !important;
+  color: var(--hitss-black) !important;
+  padding: 22px clamp(20px, 5vw, 72px) !important;
+  border: 0 !important;
+  border-top: 4px solid var(--hitss-red) !important;
+  border-bottom: 1px solid var(--hitss-line) !important;
+  box-shadow: 0 3px 14px rgba(0,0,0,.045) !important;
+}
+.brand-header:before,
+.brand-header:after { display: none !important; }
+.brand-header-inner { max-width: 1320px !important; }
+.brand-title h1,
+.brand-title h1 span {
+  color: var(--hitss-black) !important;
+  font-weight: 800 !important;
+  letter-spacing: -.45px !important;
+}
+.brand-eyebrow {
+  color: var(--hitss-red) !important;
+  font-size: 10px !important;
+  letter-spacing: 2.3px !important;
+  font-weight: 800 !important;
+}
+.brand-title p {
+  color: #686868 !important;
+  font-size: 14px !important;
+}
+.brand-logos { gap: 24px !important; }
+.claro-logo {
+  box-shadow: 0 3px 10px rgba(0,0,0,.10) !important;
+  border: 1px solid rgba(0,0,0,.08) !important;
+}
+.hitss-header-logo { filter: none !important; }
+
+/* Mantener intacto el fondo ilustrado original de la página */
+.home-screen {
+  background-image: inherit !important;
+  background-color: #f7f7f7 !important;
+  min-height: calc(100vh - 140px) !important;
+  padding: clamp(34px, 6vh, 68px) 22px !important;
+}
+.home-screen:before,
+.home-screen:after { display: none !important; }
+
+/* Tarjeta principal: blanca, sobria y con acento rojo discreto */
+.home-card {
+  width: min(1000px, 100%) !important;
+  padding: clamp(34px, 5vw, 58px) clamp(26px, 5vw, 64px) !important;
+  background: rgba(255,255,255,.97) !important;
+  color: var(--hitss-black) !important;
+  border: 1px solid rgba(0,0,0,.09) !important;
+  border-left: 5px solid var(--hitss-red) !important;
+  border-top: 1px solid rgba(0,0,0,.09) !important;
+  border-radius: 16px !important;
+  box-shadow: 0 14px 38px rgba(0,0,0,.10) !important;
+  text-align: left !important;
+}
+.home-card:before,
+.home-card:after { display: none !important; }
+.home-mark {
+  margin: 0 0 22px !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  border-radius: 0 !important;
+  padding: 0 !important;
+  width: auto !important;
+  height: auto !important;
+  display: block !important;
+}
+.home-hitss-logo {
+  width: 142px !important;
+  max-width: 42vw !important;
+  max-height: 48px !important;
+  object-fit: contain !important;
+}
+.home-kicker {
+  display: inline-block !important;
+  background: var(--hitss-red-soft) !important;
+  color: var(--hitss-red) !important;
+  border: 1px solid #efd0d6 !important;
+  border-radius: 5px !important;
+  padding: 7px 11px !important;
+  font-size: 10px !important;
+  letter-spacing: 1.5px !important;
+  font-weight: 700 !important;
+}
+.home-card h2 {
+  color: var(--hitss-black) !important;
+  font-size: clamp(27px, 4vw, 42px) !important;
+  line-height: 1.12 !important;
+  letter-spacing: -.9px !important;
+  font-weight: 800 !important;
+  margin: 18px 0 14px !important;
+  max-width: 760px !important;
+}
+.home-card p {
+  color: #5f5f5f !important;
+  max-width: 720px !important;
+  font-size: 15px !important;
+  line-height: 1.75 !important;
+}
+.home-features {
+  justify-content: flex-start !important;
+  gap: 9px !important;
+  margin: 25px 0 28px !important;
+}
+.home-features span {
+  background: #f7f7f7 !important;
+  color: #292929 !important;
+  border: 1px solid #e4e4e4 !important;
+  border-radius: 7px !important;
+  padding: 9px 13px !important;
+  box-shadow: none !important;
+  font-size: 12px !important;
+}
+.home-features span:hover {
+  background: var(--hitss-red-soft) !important;
+  border-color: #e6b9c1 !important;
+  transform: translateY(-1px) !important;
+  box-shadow: none !important;
+}
+.btn-enter {
+  background: var(--hitss-black) !important;
+  color: #fff !important;
+  border: 1px solid var(--hitss-black) !important;
+  border-radius: 7px !important;
+  padding: 14px 24px !important;
+  box-shadow: none !important;
+  letter-spacing: .35px !important;
+}
+.btn-enter:hover {
+  background: var(--hitss-red) !important;
+  border-color: var(--hitss-red) !important;
+  transform: translateY(-1px) !important;
+}
+
+/* Los componentes de las siguientes pantallas mantienen su distribución */
+.container { color: var(--hitss-black) !important; }
+.section-title, .service strong, .workspace h2 { color: var(--hitss-black) !important; }
+.description, .service small, .history small { color: var(--hitss-muted) !important; }
+.service, .workspace {
+  background: #fff !important;
+  color: var(--hitss-black) !important;
+  border-color: var(--hitss-line) !important;
+  box-shadow: 0 5px 18px rgba(0,0,0,.055) !important;
+}
+.service:hover { border-color: #d9a0aa !important; box-shadow: 0 8px 22px rgba(0,0,0,.08) !important; }
+.instruction { background: #f7f7f7 !important; color: #333 !important; border-left-color: var(--hitss-red) !important; }
+.alert { background: #fff8ed !important; color: #47351c !important; }
+.btn-primary, .btn-danger { background: var(--hitss-red) !important; color: #fff !important; }
+.btn-light, .portal-nav button { background: #f1f1f1 !important; color: #222 !important; border: 1px solid #dedede !important; }
+.progress { background: #ededed !important; }
+.progress-bar { background: var(--hitss-red) !important; }
+.step-number { color: var(--hitss-red) !important; }
+.history { border-top-color: var(--hitss-line) !important; }
+.history-item { background: #f7f7f7 !important; color: #333 !important; border: 1px solid #e7e7e7 !important; }
+footer { color: #777 !important; }
+
+@media (max-width: 650px) {
+  .brand-header { padding: 18px 20px !important; }
+  .brand-header-inner { align-items: flex-start !important; }
+  .brand-logos { gap: 12px !important; }
+  .claro-logo { width: 66px !important; height: 66px !important; }
+  .hitss-header-logo { width: 104px !important; }
+  .home-card { padding: 30px 22px !important; }
+  .home-card h2 { font-size: 29px !important; }
+  .home-features { justify-content: flex-start !important; }
+}
+
 </style>
 </head>
 
