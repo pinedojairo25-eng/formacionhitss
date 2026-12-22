@@ -1816,48 +1816,45 @@ const flows = {
         yes: "hfc_cable_coaxial", no: "hfc_power_revisar"
       },
       hfc_power_revisar: {
-        type: "question", title: "¿El cable de alimentación está correctamente conectado?",
-        description: "Revisa la conexión del adaptador y la toma eléctrica.",
-        yes: "hfc_power_reintento", no: "hfc_power_reintento"
+        type: "scenario",
+        title: "¿Cómo está conectado el router?",
+        description: "Identifica si el router está conectado directamente a un tomacorriente o mediante una extensión.",
+        instruction: "Selecciona la opción que corresponda a la conexión actual del equipo.",
+        options: [
+          { label: "TOMACORRIENTE DIRECTO", detail: "El router está conectado directamente a la toma eléctrica.", next: "hfc_directo_pendiente", answer: "Tomacorriente directo" },
+          { label: "EXTENSIÓN", detail: "El router está conectado mediante una extensión.", next: "hfc_extension_indicacion", answer: "Extensión" }
+        ]
       },
-      hfc_power_reintento: {
-        type: "question", title: "¿El cable módem encendió después de asegurar la alimentación?",
-        description: "",
-        yes: "hfc_cable_coaxial", no: "hfc_resultado_visita"
+      hfc_directo_pendiente: {
+        type: "result", status: "pending",
+        title: "Ruta pendiente de definición",
+        instruction: "La conexión ya está directamente al tomacorriente. Los siguientes descartes de esta alternativa aún no han sido definidos. No avances con una acción no aprobada."
       },
-      hfc_cable_coaxial: {
-        type: "question", title: "¿El cable coaxial está firme en ambos extremos y en buen estado?",
-        description: "Verifica que esté correctamente ajustado y que no presente dobleces, cortes o deterioro.",
-        yes: "hfc_reinicio", no: "hfc_revisar_coaxial"
+      hfc_extension_indicacion: {
+        type: "info",
+        title: "Conectar el router directamente al tomacorriente",
+        instruction: "Solicita al cliente desconectar el router de la extensión y conectarlo directamente a un tomacorriente.",
+        next: "hfc_extension_validacion"
       },
-      hfc_revisar_coaxial: {
-        type: "question", title: "¿Se corrigió la conexión o se reemplazó el cable dañado?",
-        description: "",
-        yes: "hfc_reinicio", no: "hfc_resultado_visita"
+      hfc_extension_validacion: {
+        type: "question",
+        title: "Estimado cliente, ¿después de conectar el router directamente al tomacorriente, el cable módem encendió correctamente?",
+        description: "Confirma que el equipo haya encendido luego de retirar la extensión.",
+        yes: "hfc_extension_solucionado",
+        no: "hfc_resultado_visita"
       },
-      hfc_reinicio: {
-        type: "info", title: "Reiniciar el cable módem",
-        instruction: "Desconecta el cable módem de la corriente durante 30 segundos, vuelve a conectarlo y espera entre 3 y 5 minutos para que sincronice.",
-        next: "hfc_validacion_remota"
-      },
-      hfc_validacion_remota: {
-        type: "question", title: "¿Se recuperaron los niveles y el estado del cable módem figura como ONLINE en Incognito?",
-        description: "Valida los niveles y el estado del equipo en Incognito / Tracer.",
-        yes: "hfc_equipos_conectados", no: "hfc_resultado_visita"
-      },
-      hfc_equipos_conectados: {
-        type: "question", title: "¿Ya se visualizan equipos conectados al router?",
-        description: "Verifica si aparecen equipos conectados al router.",
-        yes: "hfc_confirmacion_cliente", no: "hfc_resultado_visita"
-      },
-      hfc_confirmacion_cliente: {
-        type: "question", title: "¿El cliente ya puede navegar correctamente y visualizar su red Wi-Fi?",
-        description: "Confirma directamente con el cliente que el servicio se encuentre restablecido.",
-        yes: "sin_servicio_solucionado", no: "hfc_resultado_visita"
+      hfc_extension_solucionado: {
+        type: "hfc_extension_closure",
+        title: "Servicio recuperado – Recomendaciones y cierre",
+        instruction: "El equipo encendió luego de conectarlo directamente al tomacorriente.",
+        helixImage: "data:image/webp;base64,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"
       },
       hfc_resultado_visita: {
-        type: "result", status: "pending",
-        instruction: "La falla persiste o no se logra energizar/sincronizar el equipo. Continúa con la gestión correspondiente según el manual y registra las validaciones realizadas."
+        type: "hfc_visit",
+        title: "SE GENERA VISITA TÉCNICA",
+        instruction: "Al persistir la falla y no encender el equipo, registra una SOT por visita técnica en SIAC. Luego realiza el cierre del caso en Helix.",
+        siacImage: "data:image/webp;base64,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",
+        helixImage: "data:image/webp;base64,UklGRsoRAABXRUJQVlA4WAoAAAAgAAAAKgEAoAAASUNDUMgBAAAAAAHIAAAAAAQwAABtbnRyUkdCIFhZWiAH4AABAAEAAAAAAABhY3NwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAA9tYAAQAAAADTLQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAlkZXNjAAAA8AAAACRyWFlaAAABFAAAABRnWFlaAAABKAAAABRiWFlaAAABPAAAABR3dHB0AAABUAAAABRyVFJDAAABZAAAAChnVFJDAAABZAAAAChiVFJDAAABZAAAAChjcHJ0AAABjAAAADxtbHVjAAAAAAAAAAEAAAAMZW5VUwAAAAgAAAAcAHMAUgBHAEJYWVogAAAAAAAAb6IAADj1AAADkFhZWiAAAAAAAABimQAAt4UAABjaWFlaIAAAAAAAACSgAAAPhAAAts9YWVogAAAAAAAA9tYAAQAAAADTLXBhcmEAAAAAAAQAAAACZmYAAPKnAAANWQAAE9AAAApbAAAAAAAAAABtbHVjAAAAAAAAAAEAAAAMZW5VUwAAACAAAAAcAEcAbwBvAGcAbABlACAASQBuAGMALgAgADIAMAAxADZWUDgg3A8AANBKAJ0BKisBoQA+bTaXSKQjIiEkuIkQgA2JaW77/rwRX0Pn3jDfyRCqHW5+hv//RT/5+n/tze60f8v2OejG9MHJbOsf4Qe2ntr+of039Y/NnwBeRvaP1r8Y9o38Q+t35X7ePbL/AeA/p89QL8g/nP+L8N/YFaF/e/7p+PXwBeq3yr/Ef3v9v/7l6Kv836AfmH93/ynuAfxn+Zf5L+zfkZzpn2j/Tfrd8AH8k/sH+x/zn5h/Sp/Ef8/+8/lR7OPyr+9/8r/OfvN9Af8g/oP+y/un+d/+f+t///1aew790/Yj/YD/2DHf5zbMbaXMAqMXRWB9vaEbgb9yYQ06ZQtH3QExcHwfO4A1s54KobwiGQ1/wjJr+NeAX2pJfpfHAYYZmGJ9V/Y/9NAggwEtwqHElW/qC6JDoRRVOIc7wP+psfmuGyj8BjjCxJT8gvHJisBPjgiRq5NKqvAhwdIXfKezjc41w/aZHSGIE14cXFXEOo63qLF6pwthJKBfMU0HVAW0rgEjDEvSnrzkx7DfuoLSnGsP0ZqVfqnrOJhv3gf8oGJfd9zywAaUrMl0ZgaQEbEk9Fv8XvfS2kfYlUoV0Owy3TptYgnKXVmwgBEoF8s6C7VOQru+lTAlWbvXiyBsDhv3gEvk7c0zisr+8D/qnrOJhv11Sy5hlNgIAKlCU2k5FWbLZDhRi3qqIRABWflteaupKXVIia/BADkGprwvcj5yYS4bWImGQMepVL/g1I46orTsy5o3d08ydPSDhvQ9FFzZ3n4BNb1n9q85wbQtsS+uMD6kSbAXBr+yAEShUu+cNoAA/ukRbv4zv2jwXCdxze03+u5uqb9cvr1/xHdCD21Am3rKjjaxUJMewygdDL7YiEN1jmmAwCcaq2LLL3ycA2Y6zbHV5hs5tvksi6d3mmdrUvx2/+BVelEefoQRelGGt9KoCFelcOi0raaWA4PFA4Ttr/ZgfDC4tvH1jYeFEw0N3UawOf/IDgGojSHLeH5NZby4wocbEpzNLPQyKG7D6N7/YrPj63ZzmRhdHxb6mjSXMM035XpUNMxzpVoB9SV4NJquuNNTGT7SZ+L9SpPe5xLszHKq95A6YYQEdpyCGSn5Z1W9zEDXQjmAK11iuaxYaSbjGpHmsZdHb69AicEpHd2mb+WGTJYiH60Ig74cde6ExEXbwdepEV+lM98NS9XjzKHs27UWfjGy9zkf+AafRkwLlVvkv8D9fDXoZCq4QppX/NYJd57IHxYshPlDb602dpNyd6PBn+TVeAGtpfwqZL3rLVLBDoPG/TtHVm7owsyvkNX0SkDB+fISp7eumTKf9JagOO/Fz6sDfVingPgMBetSwuWgO6DD+qAW7Gmrwzz+7fcizbOwZD7XLkpmd0256nvAV165qsYwYq1+C2PkNoWyaKnUdvG3F6pgW5lLd24o30UAvJdECPymYR+4T6H8vwnd5VZ1T3QrPth2c2AWI2tMRykLc4Vd3ure+JjVc/j6QhckUeEHN9ZkrmwWmjoIZfT8wMvq5qzPL3AaXEX5ZOL+nibFHFJki8oof5EbRU/7miCsY3SDLnSx05rgyW3oppJ22fu9zf4UDbrYL/FQu81W6UEXm44wCTIGtGu79tHPLCn8+CDWRluchLxkgYYv48oecR8d9DAb+/ePwZ0E70ZwGSl+krtPTHpqYQzp0X2syAYwiaxoUx2EMTjGGy+wJr8od7zwSYTGm60Fe5DQQVWyOzlHmKNpoXHa2smL8uE5TXi9kf/XP+TV9rvFPougiE7cf6zyZNQ7N7fnCFE/BupyCiSKUA4FogysRjoXc7yQrZ4QxYg8gNO+U0B/KPDe/k2Bde2/GDu5H8R7LmNvSplutZcviG7EqXeBAgv8iGqkNnUFvFRGKzrCyqkoCZ4Q2JK63o8sXE0x9sNYtW6Wdht50bSFSmHUx8pZ5VAUYeibAA7Rox2AABElOx5IMiqoXFCQHYJALmsCXRrDQJBlLcyy8hM2W5SALAP8wgJOpz4cbSs/xzFAXLT8YwddflwD/8PL2zVN26iZ+0AEf+HAGvGD8YxJJGTvhFexDkAUk/1BstUHEe6pgZ2lJ2PgCVD40yaqTfvCJHg/N2YFXux4cBProeuJyv1y3WRvpPjN4vaZeLOBk5ft4bgWdzyP5KGY7NlL2/nyAdtWdY/vwy1ZRWu1Hc1SXWaMOHc+WYm6QKGtPDM3SgbXKMExdEsPQgk0y8UGUoTw6ZSiUm/tQBIkNpE+HhucVVb7cz92YpnSDnwzok9uk39y0nnD/8pAUSBHfg7YT184wWXf9QbKFjUSWOH98F4ROe0rwIXt3rI47Ag1v+lzCL3QJvs6qgqEfC+JWGVWkmG6fr8cMxLuC0/G6wnvFLsZHnfj0FdvjosUQpSbvKNORCFQOldMzcWWR5daidNHenQQa1M8hZfM7CyGJOTvHGVoi+1dxLwU9DuZRjwqCgTo3eQ7kSvlxsPkvNL71uu3lAg549iC4/3ewxWSYmnSLVug1LE5UIDET4mMDHIE2qqBf5QH3jlRP4eb56vzxdQrs6q2Mttr2nYfoRvdFgGYbwHJMMqDwSpws2WSYM17BNnPCCOFJast0Pw73fsI9QqAJaXUHHmx30AkvZU+ynXLhSY+SbP6mLxqEUPiQ+KmCEKQOB9nfQUgdBE+GmGgZcc4Ma+h+dlOgt3+z109a6SPxAa93D/hPvr+eGX5AfsrTEScdeGYzzl9u1bk/kr/VujF/zBF1q5ZDlhP8ALdzE8yde7M+TE2PBFIMDapvWp3MalddeH0QL7kee4v0nH1BogKMpl1qVSb1LcwJlyX7DR0Wg6sW/zdsZWQgrxyd9FIzwTUTpnAzoGuLOwG4syJb+nbhNb3dwtjYhxN/6nwLjWZTyiqO17L3qJl2uRD9ahBB7nlkplHHYtVJX7Jg6nDofli3tMDbdTaB2iYVU9fs5xhqk0wAY6gFDpT30KIRhSQbJ4xBY5NkmWZrghKWCZeKS4f/AvjLyXlHX7qmibAAAAAMYDMTiwQQkkXCw1AbIsZUkOnYChghIe333+tIeAcGkWvrq/eS7ZY3rCJYGDcj7+xv8gcY6OT55JB6NxNfU6mI7k/xmcbFFaNsCSdsbC7L/TDho2mZEa/WZJUlbLBfklXgtTBH/0dEYHfjOiFxDEZGyyLomzScIVltLRAfTm26RdGtjCxaZe+hnWADSkC7cEcqKIbY+sJAFZmaFEHC78hp69L0gmxrRBbBng4eDvw6n+/zLhcX33cqfUaAmBbkAsqo3ZRizfFE31xuZJis2/u/DA4ZiUaaVp5eB9irri6N4ZB0D6T18PyIRcDAMKipLYgerIAlNTaiAmRu7ytK+2UeZxrhx9EqrUi9WhW8Y1UYA9rc7VniGB0iK9vhGtqwvKASkbIbaC2T/CKA2PvitC/vtRPG5sGaFD/NiCAyIJmsMEittIpjtvAqtKDUzJ+mneecD2wvDc0FonMkACZJzRULrR7Ba7jeFEZ4h2W6DpOWawHUMXDP4H3NDwXuH/cKybdQ9V0SHwMXfTGL8DqbkvDhJnMu2xDDc9e7jjodsfgWv3Uk9OzkbjSkwbul/5OzXKpcCk7fy4XzQUv4366nG19ws1iistNO7JKtL85l7a/RNh2xZ0oDP2Y7vrssbEDKVfdHXsn8gKyVnYrvPPsBf2PoC00h0/9rnLq1E/q+hBSc223IAH7e1Lyn1PTrrDV1dzxDLDmtqHzN2tQhh3N2T4zCrgOMO+OnUFr+APCu+b6kwTT35UMQpf/JRR39LjDad1iuB3YtX7OcgDIUtyOdVdBIjyPeb1sjPLf2yF3hrFn8pINk8YgsbV6tfEDohKMhTBsvAbSKCWBDNHPE53FJEVl6augR/r9rVqAAAUIFkxOV/hzk6CGczXMXURiF2d04WYNIqljADCKHvs14kV1+VmOy4AHXU6JgxLu5bwDdvc5Dwsvpud86mI7k/xmcbFFaNsCSdsbC7L/TDho2mZEa/WZJUlbLBfklXgtTBH/0dEYHfjOiFxDEZGyyLomzScIVltLRAfTm26RdGtjCxaZe+hnWADSkC7cEcqKIbY+sJAFZmaFEHC78hp69L0gmxrRBbBng4eDvw6n+/zLhcX33cqfUaAmBbkAsqo3ZRizfFE31xuZJis2/u/DA4ZiUaaVp5eB9irri6N4ZB0D6T18PyIRcDAMKipLYgerIAlNTaiAmRu7ytK/Fl/HXVxJVUjuwPpaBKJXdXdE7xp/mljbHAlNzKCRE01iXiCH30l8wWRAP47I057Ncy85niYanctFGYilNjFRPP9yDJLPbUyZX3c4sDrPzkLV1NzyfjC0YfiF/DsoS998k0V3huESI/AKytwybFI7lnxSrqrMP/PQcFjKkCTqdhxCgTlUmJW9QeUV8T7nZNgBYAnn5bH+zGDm0wYgr23s6JzbZt6s3LB1eRhYUFOuPKqxij47WkKN96YC25n++9dPbZ1PG9K/L6/aTF2l0mUxyGUzc86Fjp27DqXeXRW5RjwLdbSgLB9F9CwU+6fgr7VZ0j18Bc6mh1lt1ZUMJjXiaQeDZYXiwSfuy0INMHrXlCVo33A48XGp2UikGd+M8vPPIPG8ZzZZEaBt/kfiSygntpvCY6oegxe/5w2lFpxid7ECmPGAc0H49uzbZZm3NH6aVxxVBekH1nbsqGaiBEt4kyAyqhHg7YQxL7uLS3m3dtu/c8HAq5sAETbQn2JR/k5daHg2XnHGvDZ4aw24HBIDn9vE4Yu/oZDkzRdNC/w8p1ivqDr1tfWeAO8AdwQ+/L/3DB1hv9Jp8Rb2zcz48vQoIcO3DT+R4IR0yuyn6Hw1g4/0ZyDZ/+Zu47ziKvdpJiL+DxLTmdMyvI8jdT2KT1A0owHyXkbHlDEDNP8Tl2+MrDdkkWyB6iHVZDcKXH0ndQiPeG5/dLmX9pxuHBkrijaiN4nqlxziu02SyTU95HyltYKSe3vwGb/+NwFs+XH5HlF6DWYqi7D+w5Iv6mSlmVJm+Lo9xMuUZV2tExfCKznQOZVV1XSMb0TvIhZ/zAIFAHVwzarHjhAFyfGIITrMQ6eQpW0BwbQ0o2Xa/GSfdLsDFQxC1s1gbpM1D71hM2Mftv91jtxoVxLIi7kTv92Uu8OCprYm+eKOiDhGvICv0XriDdVfbWaSOv8PybpNZuxvg66LYnYzWyF5puD4vdfrGIiUBgrtQ75sCxHATb5cigpfefYAOFYDZL70z70UuSDWJOHMXSvyzX0dkdSFZNqaKF3FDHMgFAbNjJXF8c1ODLLwDZTXyyVdgIOjIIjvLcp1e2e+Y71JsrtHAAo/Xl8GYE9NnK5OXFKmBPU7ICZaxSMPTR4wYgSo+vOJZKCBxT6nnVM9aFdPWXl3ooqvWAAARUhGE+u4qZXrotNChCr9cF6/v2MfxsoaqAAAAAA="
       },
       seleccion_ftth_sin_servicio: {
         type: "question", title: "¿La ONT está encendida?",
@@ -2426,7 +2423,7 @@ function renderStep() {
         <h3 style="margin-top:0">2. Plantilla de tipificación</h3>
         <p>Completa manualmente los datos variables y luego utiliza el botón para copiar la plantilla.</p>
         <label for="hfcPhone"><strong>TELÉFONO</strong></label>
-        <input id="hfcPhone" type="text" placeholder="Ingresa el teléfono" oninput="updateHfcTemplatePreview()" style="display:block;width:100%;padding:10px;margin:6px 0 12px;border:1px solid #777;border-radius:6px">
+        <input id="hfcPhone" type="text" oninput="updateHfcTemplatePreview()" placeholder="Ingresa el teléfono" oninput="updateHfcTemplatePreview()" style="display:block;width:100%;padding:10px;margin:6px 0 12px;border:1px solid #777;border-radius:6px">
         <label for="hfcProblem"><strong>PROBLEMA DETECTADO</strong></label>
         <textarea id="hfcProblem" placeholder="Describe el problema detectado" oninput="updateHfcTemplatePreview()" rows="2" style="display:block;width:100%;padding:10px;margin:6px 0 12px;border:1px solid #777;border-radius:6px"></textarea>
         <label for="hfcChecks"><strong>DESCARTES REALIZADOS</strong></label>
@@ -2434,11 +2431,11 @@ function renderStep() {
         <label for="hfcSolution"><strong>SOLUCIÓN</strong></label>
         <textarea id="hfcSolution" placeholder="Describe la solución aplicada" oninput="updateHfcTemplatePreview()" rows="2" style="display:block;width:100%;padding:10px;margin:6px 0 12px;border:1px solid #777;border-radius:6px"></textarea>
         <label for="hfcCallId"><strong>ID DE LLAMADA</strong></label>
-        <input id="hfcCallId" type="text" placeholder="Ingresa el ID de llamada" oninput="updateHfcTemplatePreview()" style="display:block;width:100%;padding:10px;margin:6px 0 12px;border:1px solid #777;border-radius:6px">
+        <input id="hfcCallId" type="text" oninput="updateHfcTemplatePreview()" placeholder="Ingresa el ID de llamada" oninput="updateHfcTemplatePreview()" style="display:block;width:100%;padding:10px;margin:6px 0 12px;border:1px solid #777;border-radius:6px">
         <label for="hfcAdvisorName"><strong>NOMBRE DEL ASESOR</strong></label>
-        <input id="hfcAdvisorName" type="text" placeholder="Escribe tu nombre" oninput="updateHfcTemplatePreview()" style="display:block;width:100%;padding:10px;margin:6px 0 12px;border:1px solid #777;border-radius:6px">
+        <input id="hfcAdvisorName" type="text" oninput="updateHfcTemplatePreview()" placeholder="Escribe tu nombre" oninput="updateHfcTemplatePreview()" style="display:block;width:100%;padding:10px;margin:6px 0 12px;border:1px solid #777;border-radius:6px">
         <label for="hfcAdvisorUser"><strong>USUARIO DEL ASESOR</strong></label>
-        <input id="hfcAdvisorUser" type="text" placeholder="Escribe tu usuario" oninput="updateHfcTemplatePreview()" style="display:block;width:100%;padding:10px;margin:6px 0 12px;border:1px solid #777;border-radius:6px">
+        <input id="hfcAdvisorUser" type="text" oninput="updateHfcTemplatePreview()" placeholder="Escribe tu usuario" oninput="updateHfcTemplatePreview()" style="display:block;width:100%;padding:10px;margin:6px 0 12px;border:1px solid #777;border-radius:6px">
         <pre id="hfcTemplatePreview" style="white-space:pre-wrap;overflow-wrap:anywhere;background:#171717;color:#fff;padding:14px;border-radius:8px;border:1px solid #555">BACKOFFICE HITSS
 TELEFONO:
 PROBLEMA DETECTADO:
@@ -2464,6 +2461,110 @@ USUARIO DEL ASESOR:</pre>
       <div class="actions">
         <button class="btn-primary" onclick="resetFlow()">Finalizar y volver al menú</button>
       </div>
+    `;
+  }
+
+
+  if (step.type === "hfc_extension_closure") {
+    html += `
+      <div class="alert">
+        <strong>✓ SERVICIO RECUPERADO</strong>
+        <p>${step.instruction}</p>
+      </div>
+      <section class="instruction">
+        <h3>1. Recomendación de uso del servicio</h3>
+        <p>“Estimado cliente, le recomendamos mantener su router conectado directamente a un tomacorriente, evitando el uso de extensiones, para asegurar una correcta alimentación eléctrica y prevenir inconvenientes en el funcionamiento de su servicio de internet.”</p>
+        <h3>2. Recomendación de valor – Smart Home Claro</h3>
+        <p>“Recuerde que a través del aplicativo Smart Home Claro puede consultar el estado de su conexión, realizar descartes y reiniciar sus equipos desde su celular, de manera rápida y sencilla.”</p>
+      </section>
+      <section class="instruction">
+        <h3>3. Cierre del caso – Helix</h3>
+        <p><strong>Categoría de resolución:</strong> BO.TEC SOLUCIONADO</p>
+        <p><strong>Clasificación:</strong> EQUIPOS CLARO → REVISA CABLE/EQUIPO</p>
+        <img src="${step.helixImage}" alt="Tipificación de cierre en Helix" style="display:block;max-width:100%;height:auto;border:1px solid #777;border-radius:8px;background:#fff;margin-top:10px">
+      </section>
+      <section class="instruction">
+        <h3>4. Plantilla de tipificación</h3>
+        <p>Los campos de problema, descartes y solución se completan según el recorrido realizado.</p>
+        <label><strong>TELÉFONO</strong></label>
+        <input id="hfcPhone" type="text" oninput="updateHfcTemplatePreview()" placeholder="Ingresa el teléfono" style="display:block;width:100%;padding:10px;margin:6px 0 12px">
+        <label><strong>PROBLEMA DETECTADO</strong></label>
+        <textarea id="hfcProblem" rows="2" readonly style="display:block;width:100%;padding:10px;margin:6px 0 12px">ROUTER NO ENCIENDE</textarea>
+        <label><strong>DESCARTES REALIZADOS</strong></label>
+        <textarea id="hfcChecks" rows="2" readonly style="display:block;width:100%;padding:10px;margin:6px 0 12px">SE IDENTIFICA QUE EL ROUTER ESTABA CONECTADO MEDIANTE UNA EXTENSIÓN Y SE INDICA CONECTARLO DIRECTAMENTE AL TOMACORRIENTE.</textarea>
+        <label><strong>SOLUCIÓN</strong></label>
+        <textarea id="hfcSolution" rows="2" readonly style="display:block;width:100%;padding:10px;margin:6px 0 12px">SE BRINDA ORIENTACIÓN AL CLIENTE; EL ROUTER ENCIENDE Y FUNCIONA CORRECTAMENTE.</textarea>
+        <label><strong>ID DE LLAMADA</strong></label>
+        <input id="hfcCallId" type="text" oninput="updateHfcTemplatePreview()" placeholder="Ingresa el ID de llamada" style="display:block;width:100%;padding:10px;margin:6px 0 12px">
+        <label><strong>NOMBRE DEL ASESOR</strong></label>
+        <input id="hfcAdvisorName" type="text" oninput="updateHfcTemplatePreview()" placeholder="Escribe tu nombre" style="display:block;width:100%;padding:10px;margin:6px 0 12px">
+        <label><strong>USUARIO DEL ASESOR</strong></label>
+        <input id="hfcAdvisorUser" type="text" oninput="updateHfcTemplatePreview()" placeholder="Escribe tu usuario" style="display:block;width:100%;padding:10px;margin:6px 0 12px">
+        <pre id="hfcTemplatePreview" style="white-space:pre-wrap;overflow-wrap:anywhere;background:#171717;color:#fff;padding:14px;border-radius:8px;border:1px solid #555">BACKOFFICE HITSS
+TELÉFONO:
+PROBLEMA DETECTADO: ROUTER NO ENCIENDE
+DESCARTES REALIZADOS: SE IDENTIFICA QUE EL ROUTER ESTABA CONECTADO MEDIANTE UNA EXTENSIÓN Y SE INDICA CONECTARLO DIRECTAMENTE AL TOMACORRIENTE.
+SOLUCIÓN: SE BRINDA ORIENTACIÓN AL CLIENTE; EL ROUTER ENCIENDE Y FUNCIONA CORRECTAMENTE.
+ID DE LLAMADA:
+NOMBRE DEL ASESOR:
+USUARIO DEL ASESOR:</pre>
+        <div class="actions"><button class="btn-primary" onclick="copyHfcTemplate()">Copiar plantilla</button></div>
+      </section>
+      <div class="actions"><button class="btn-primary" onclick="resetFlow()">Finalizar y volver al menú</button></div>
+    `;
+  }
+
+  if (step.type === "hfc_visit") {
+    html += `
+      <div class="alert"><strong>VISITA TÉCNICA</strong><p>${step.instruction}</p></div>
+      <section class="instruction">
+        <h3>1. Generación de SOT – SIAC</h3>
+        <p>Registra la visita técnica con la siguiente tipificación:</p>
+        <p><strong>Tipo de trabajo:</strong> HFC - MANTENIMIENTO<br>
+        <strong>Subtipo de trabajo:</strong> MANTENIMIENTO HFC<br>
+        <strong>Tipo de servicio:</strong> INTERNET<br>
+        <strong>Motivo SOT:</strong> INT - ROUTER CON PROBLEMAS<br>
+        <strong>Fecha de visita:</strong> ingresar fecha<br>
+        <strong>Horario:</strong> seleccionar horario</p>
+        <img src="${step.siacImage}" alt="Referencia de generación de SOT en SIAC" style="display:block;max-width:100%;height:auto;border:1px solid #777;border-radius:8px;background:#fff;margin-top:10px">
+      </section>
+      <section class="instruction">
+        <h3>2. Cierre del caso – Helix</h3>
+        <p><strong>Categoría de resolución:</strong> BO.TEC SOT GENERADA</p>
+        <p><strong>Clasificación:</strong> EQUIPOS CLARO → EQUIPO/CABLEADO AVERIADO</p>
+        <img src="${step.helixImage}" alt="Tipificación de cierre en Helix: BO.TEC SOT GENERADA, EQUIPOS CLARO, EQUIPO/CABLEADO AVERIADO" style="display:block;max-width:100%;height:auto;border:1px solid #777;border-radius:8px;background:#fff;margin-top:10px">
+      </section>
+      <section class="instruction">
+        <h3>3. Plantilla de tipificación</h3>
+        <p><strong>Problema detectado, descartes realizados y solución:</strong> autocompletados según este recorrido.</p>
+        <label><strong>TELÉFONO</strong></label>
+        <input id="hfcPhone" type="text" oninput="updateHfcTemplatePreview()" placeholder="Ingresa el teléfono" oninput="updateHfcTemplatePreview()" style="display:block;width:100%;padding:10px;margin:6px 0 12px">
+        <label><strong>PROBLEMA DETECTADO</strong></label>
+        <textarea id="hfcProblem" rows="2" readonly oninput="updateHfcTemplatePreview()" style="display:block;width:100%;padding:10px;margin:6px 0 12px">ROUTER NO ENCIENDE</textarea>
+        <label><strong>DESCARTES REALIZADOS</strong></label>
+        <textarea id="hfcChecks" rows="2" readonly oninput="updateHfcTemplatePreview()" style="display:block;width:100%;padding:10px;margin:6px 0 12px">SE VERIFICA EL CAMBIO DE TOMACORRIENTE; EL PROBLEMA PERSISTE.</textarea>
+        <label><strong>SOLUCIÓN</strong></label>
+        <textarea id="hfcSolution" rows="2" readonly oninput="updateHfcTemplatePreview()" style="display:block;width:100%;padding:10px;margin:6px 0 12px">SE GENERA VISITA TÉCNICA, YA QUE EL EQUIPO NO ENCIENDE.</textarea>
+        <label><strong>NÚMERO DE SOT</strong></label>
+        <input id="hfcSotNumber" type="text" oninput="updateHfcTemplatePreview()" placeholder="Ingresa el número de SOT" oninput="updateHfcTemplatePreview()" style="display:block;width:100%;padding:10px;margin:6px 0 12px">
+        <label><strong>ID DE LLAMADA</strong></label>
+        <input id="hfcCallId" type="text" oninput="updateHfcTemplatePreview()" placeholder="Ingresa el ID de llamada" oninput="updateHfcTemplatePreview()" style="display:block;width:100%;padding:10px;margin:6px 0 12px">
+        <label><strong>NOMBRE DEL ASESOR</strong></label>
+        <input id="hfcAdvisorName" type="text" oninput="updateHfcTemplatePreview()" placeholder="Escribe tu nombre" oninput="updateHfcTemplatePreview()" style="display:block;width:100%;padding:10px;margin:6px 0 12px">
+        <label><strong>USUARIO DEL ASESOR</strong></label>
+        <input id="hfcAdvisorUser" type="text" oninput="updateHfcTemplatePreview()" placeholder="Escribe tu usuario" oninput="updateHfcTemplatePreview()" style="display:block;width:100%;padding:10px;margin:6px 0 12px">
+        <pre id="hfcTemplatePreview" style="white-space:pre-wrap;overflow-wrap:anywhere;background:#171717;color:#fff;padding:14px;border-radius:8px;border:1px solid #555">BACKOFFICE HITSS
+TELÉFONO:
+PROBLEMA DETECTADO: ROUTER NO ENCIENDE
+DESCARTES REALIZADOS: SE VERIFICA EL CAMBIO DE TOMACORRIENTE; EL PROBLEMA PERSISTE.
+SOLUCIÓN: SE GENERA VISITA TÉCNICA, YA QUE EL EQUIPO NO ENCIENDE.
+NÚMERO DE SOT:
+ID DE LLAMADA:
+NOMBRE DEL ASESOR:
+USUARIO DEL ASESOR:</pre>
+        <div class="actions"><button class="btn-primary" onclick="copyHfcTemplate()">Copiar plantilla</button></div>
+      </section>
+      <div class="actions"><button class="btn-primary" onclick="resetFlow()">Finalizar y volver al menú</button></div>
     `;
   }
 
@@ -2515,16 +2616,22 @@ function goBack() {
 
 function getHfcTemplateText() {
   const value = (id) => document.getElementById(id)?.value.trim() || "";
-  return [
+  const lines = [
     "BACKOFFICE HITSS",
     `TELEFONO: ${value("hfcPhone")}`,
     `PROBLEMA DETECTADO: ${value("hfcProblem")}`,
     `DESCARTES REALIZADOS: ${value("hfcChecks")}`,
-    `SOLUCION: ${value("hfcSolution")}`,
+    `SOLUCION: ${value("hfcSolution")}`
+  ];
+  if (document.getElementById("hfcSotNumber")) {
+    lines.push(`NUMERO DE SOT: ${value("hfcSotNumber")}`);
+  }
+  lines.push(
     `ID DE LLAMADA: ${value("hfcCallId")}`,
     `NOMBRE DEL ASESOR: ${value("hfcAdvisorName")}`,
     `USUARIO DEL ASESOR: ${value("hfcAdvisorUser")}`
-  ].join("\n");
+  );
+  return lines.join("\n");
 }
 
 function updateHfcTemplatePreview() {
