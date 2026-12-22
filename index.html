@@ -1484,6 +1484,32 @@ footer {
 }
 </style>
 
+
+<style id="fix-volver-inicio-contraste">
+/* Botón de navegación: contraste alto sobre fondo negro */
+#portalApp .portal-nav button,
+.portal-nav button {
+  background: #111111 !important;
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+  border: 1px solid #111111 !important;
+  font-weight: 700 !important;
+  opacity: 1 !important;
+  text-shadow: none !important;
+}
+#portalApp .portal-nav button:hover,
+.portal-nav button:hover {
+  background: #2a2a2a !important;
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+}
+#portalApp .portal-nav button:focus-visible,
+.portal-nav button:focus-visible {
+  outline: 2px solid #c8102e !important;
+  outline-offset: 3px !important;
+}
+</style>
+
 </head>
 
 <body>
