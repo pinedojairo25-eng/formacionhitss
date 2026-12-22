@@ -1350,6 +1350,98 @@ footer {
   .home-mascot img { max-height: 225px !important; }
 }
 
+
+/* Selección de escenario para el diagnóstico de Internet */
+.scenario-options {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  margin: 22px 0 4px;
+}
+.scenario-option {
+  min-height: 112px;
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 18px 16px;
+  border: 1px solid #dedede;
+  border-left: 4px solid #c8102e;
+  border-radius: 10px;
+  background: #fff;
+  color: #111;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color .18s ease, box-shadow .18s ease, transform .18s ease;
+  font: inherit;
+}
+.scenario-option:hover {
+  border-color: #c8102e;
+  box-shadow: 0 7px 20px rgba(0,0,0,.09);
+  transform: translateY(-2px);
+}
+.scenario-index {
+  display: grid;
+  place-items: center;
+  flex: 0 0 34px;
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  background: #111;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+}
+.scenario-copy { display: flex; flex-direction: column; gap: 7px; min-width: 0; }
+.scenario-copy strong { font-size: 13px; line-height: 1.35; letter-spacing: .25px; }
+.scenario-copy small { color: #666; font-size: 12px; line-height: 1.45; }
+.scenario-arrow { margin-left: auto; color: #c8102e; font-size: 20px; font-weight: 700; }
+.technology-options {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  max-width: 720px;
+}
+.technology-option {
+  min-height: 104px;
+  align-items: center;
+}
+.technology-option .scenario-index {
+  width: 48px;
+  height: 48px;
+  flex-basis: 48px;
+  font-size: 14px;
+  letter-spacing: .4px;
+}
+.technology-confirmation {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  max-width: 760px;
+  margin: 22px 0;
+  padding: 20px;
+  background: #f7f7f7;
+  border: 1px solid #e2e2e2;
+  border-left: 4px solid #c8102e;
+  border-radius: 10px;
+  color: #171717;
+}
+.technology-confirmation-mark {
+  display: grid;
+  place-items: center;
+  flex: 0 0 34px;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: #111;
+  color: #fff;
+  font-weight: 700;
+}
+.technology-confirmation p { margin: 6px 0; font-weight: 700; }
+.technology-confirmation small { color: #666; line-height: 1.5; }
+@media (max-width: 760px) {
+  .scenario-options { grid-template-columns: 1fr; }
+  .technology-options { grid-template-columns: 1fr; }
+  .scenario-option { min-height: 82px; }
+}
+
 </style>
 
 <style id="restore-original-home-card-frame">
@@ -1674,11 +1766,191 @@ const flows = {
     steps: {
 
       inicio: {
-        type: "info",
+        type: "scenario",
         title: "Identificar el inconveniente",
-        description: "Confirma con el cliente qué problema presenta su servicio.",
-        instruction: "Identifica si el inconveniente corresponde a falta de conexión, lentitud o intermitencia.",
-        next: "conexion"
+        description: "Selecciona el escenario que reporta el cliente para iniciar el diagnóstico correspondiente.",
+        instruction: "Elige una sola opción según el tipo de conexión o falla reportada.",
+        options: [
+          { label: "SIN SERVICIO", detail: "El cliente no cuenta con conexión a Internet.", next: "tecnologia_sin_servicio", answer: "Sin servicio" },
+          { label: "LENTITUD E INTERMITENCIA VÍA CABLEADO", detail: "La falla se presenta con el equipo conectado por cable de red.", next: "tecnologia_cableado", answer: "Lentitud e intermitencia vía cableado" },
+          { label: "LENTITUD E INTERMITENCIA VÍA WIFI", detail: "La falla se presenta mediante una conexión inalámbrica Wi-Fi.", next: "tecnologia_wifi", answer: "Lentitud e intermitencia vía Wi-Fi" }
+        ]
+      },
+
+      tecnologia_sin_servicio: {
+        type: "technology",
+        title: "Selecciona la tecnología del cliente",
+        description: "Escenario seleccionado: SIN SERVICIO. Confirma si el servicio del cliente opera sobre HFC o FTTH.",
+        instruction: "Selecciona una sola tecnología para continuar con los descartes específicos.",
+        options: [
+          { label: "HFC", detail: "Servicio de Internet sobre red HFC.", next: "seleccion_hfc_sin_servicio", answer: "HFC" },
+          { label: "FTTH", detail: "Servicio de Internet sobre fibra óptica hasta el hogar.", next: "seleccion_ftth_sin_servicio", answer: "FTTH" }
+        ]
+      },
+
+      tecnologia_cableado: {
+        type: "technology",
+        title: "Selecciona la tecnología del cliente",
+        description: "Escenario seleccionado: LENTITUD E INTERMITENCIA VÍA CABLEADO. Confirma si el servicio del cliente opera sobre HFC o FTTH.",
+        instruction: "Selecciona una sola tecnología para continuar con los descartes específicos.",
+        options: [
+          { label: "HFC", detail: "Servicio de Internet sobre red HFC.", next: "seleccion_hfc_cableado", answer: "HFC" },
+          { label: "FTTH", detail: "Servicio de Internet sobre fibra óptica hasta el hogar.", next: "seleccion_ftth_cableado", answer: "FTTH" }
+        ]
+      },
+
+      tecnologia_wifi: {
+        type: "technology",
+        title: "Selecciona la tecnología del cliente",
+        description: "Escenario seleccionado: LENTITUD E INTERMITENCIA VÍA WIFI. Confirma si el servicio del cliente opera sobre HFC o FTTH.",
+        instruction: "Selecciona una sola tecnología para continuar con los descartes específicos.",
+        options: [
+          { label: "HFC", detail: "Servicio de Internet sobre red HFC.", next: "seleccion_hfc_wifi", answer: "HFC" },
+          { label: "FTTH", detail: "Servicio de Internet sobre fibra óptica hasta el hogar.", next: "seleccion_ftth_wifi", answer: "FTTH" }
+        ]
+      },
+
+      seleccion_hfc_sin_servicio: {
+        type: "question", title: "¿El cable módem está encendido?",
+        description: "Confirma con el cliente si el indicador POWER está encendido.",
+        yes: "hfc_cable_coaxial", no: "hfc_power_revisar"
+      },
+      hfc_power_revisar: {
+        type: "question", title: "¿El cable de alimentación está correctamente conectado?",
+        description: "Revisa la conexión del adaptador y la toma eléctrica.",
+        yes: "hfc_power_reintento", no: "hfc_power_reintento"
+      },
+      hfc_power_reintento: {
+        type: "question", title: "¿El cable módem encendió después de asegurar la alimentación?",
+        description: "",
+        yes: "hfc_cable_coaxial", no: "hfc_resultado_visita"
+      },
+      hfc_cable_coaxial: {
+        type: "question", title: "¿El cable coaxial está firme en ambos extremos y en buen estado?",
+        description: "Verifica que esté correctamente ajustado y que no presente dobleces, cortes o deterioro.",
+        yes: "hfc_reinicio", no: "hfc_revisar_coaxial"
+      },
+      hfc_revisar_coaxial: {
+        type: "question", title: "¿Se corrigió la conexión o se reemplazó el cable dañado?",
+        description: "",
+        yes: "hfc_reinicio", no: "hfc_resultado_visita"
+      },
+      hfc_reinicio: {
+        type: "info", title: "Reiniciar el cable módem",
+        instruction: "Desconecta el cable módem de la corriente durante 30 segundos, vuelve a conectarlo y espera entre 3 y 5 minutos para que sincronice.",
+        next: "hfc_validacion_remota"
+      },
+      hfc_validacion_remota: {
+        type: "question", title: "¿Se recuperaron los niveles y el estado del cable módem figura como ONLINE en Incognito?",
+        description: "Valida los niveles y el estado del equipo en Incognito / Tracer.",
+        yes: "hfc_equipos_conectados", no: "hfc_resultado_visita"
+      },
+      hfc_equipos_conectados: {
+        type: "question", title: "¿Ya se visualizan equipos conectados al router?",
+        description: "Verifica si aparecen equipos conectados al router.",
+        yes: "hfc_confirmacion_cliente", no: "hfc_resultado_visita"
+      },
+      hfc_confirmacion_cliente: {
+        type: "question", title: "¿El cliente ya puede navegar correctamente y visualizar su red Wi-Fi?",
+        description: "Confirma directamente con el cliente que el servicio se encuentre restablecido.",
+        yes: "sin_servicio_solucionado", no: "hfc_resultado_visita"
+      },
+      hfc_resultado_visita: {
+        type: "result", status: "pending",
+        instruction: "La falla persiste o no se logra energizar/sincronizar el equipo. Continúa con la gestión correspondiente según el manual y registra las validaciones realizadas."
+      },
+      seleccion_ftth_sin_servicio: {
+        type: "question", title: "¿La ONT está encendida?",
+        description: "Confirma que el indicador POWER permanezca encendido.",
+        yes: "ftth_adaptador", no: "ftth_revisar_power"
+      },
+      ftth_revisar_power: {
+        type: "question", title: "¿El adaptador de corriente está correctamente conectado?",
+        description: "",
+        yes: "ftth_power_reintento", no: "ftth_power_reintento"
+      },
+      ftth_power_reintento: {
+        type: "question", title: "¿La ONT encendió luego de asegurar la alimentación?",
+        description: "",
+        yes: "ftth_adaptador", no: "ftth_resultado_visita"
+      },
+      ftth_adaptador: {
+        type: "question", title: "¿El patch cord de fibra está correctamente conectado al puerto PON?",
+        description: "No desconectes ni manipules el conector óptico.",
+        yes: "ftth_fibra", no: "ftth_revisar_patch"
+      },
+      ftth_revisar_patch: {
+        type: "question", title: "¿La conexión del patch cord quedó correctamente asegurada?",
+        description: "",
+        yes: "ftth_fibra", no: "ftth_resultado_visita"
+      },
+      ftth_fibra: {
+        type: "question", title: "¿El cable de fibra está íntegro, sin dobleces ni daños visibles?",
+        description: "",
+        yes: "ftth_no_desconectar", no: "ftth_resultado_visita"
+      },
+      ftth_no_desconectar: {
+        type: "question", title: "¿El cliente mantiene conectado el cable de fibra óptica?",
+        description: "",
+        yes: "ftth_reinicio", no: "ftth_reconectar"
+      },
+      ftth_reconectar: {
+        type: "question", title: "¿Se logró restablecer la conexión sin manipular el conector óptico?",
+        description: "Si el conector está desconectado o dañado, no indiques al cliente que lo manipule.",
+        yes: "ftth_reinicio", no: "ftth_resultado_visita"
+      },
+      ftth_reinicio: {
+        type: "question", title: "¿La ONT reinició correctamente?",
+        description: "Desconecta la alimentación durante 30 segundos y vuelve a conectarla.",
+        yes: "ftth_sincroniza", no: "ftth_resultado_visita"
+      },
+      ftth_sincroniza: {
+        type: "question", title: "¿El LED PON quedó fijo y el LED LOS apagado?",
+        description: "Espera entre 2 y 5 minutos para que la ONT sincronice.",
+        yes: "ftth_validacion_remota", no: "ftth_validacion_remota"
+      },
+      ftth_validacion_remota: {
+        type: "question", title: "¿La ONT figura registrada y el servicio operativo en Incógnito / Tracer?",
+        description: "Si el equipo está homologado, complementa la validación en ZTE Dashboard.",
+        yes: "sin_servicio_solucionado", no: "ftth_resultado_visita"
+      },
+      ftth_resultado_visita: {
+        type: "result", status: "pending",
+        instruction: "La falla persiste o no se logra energizar/sincronizar la ONT. Continúa con la gestión correspondiente según el manual y registra las validaciones realizadas."
+      },
+      sin_servicio_solucionado: {
+        type: "closure", status: "success",
+        title: "Paso 7. Cierre del escenario y tipificación en Helix",
+        instruction: "El cliente confirmó que puede navegar correctamente y visualizar su red Wi-Fi.",
+        helixImage: "data:image/webp;base64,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"
+      },
+      seleccion_hfc_cableado: {
+        type: "checkpoint",
+        title: "Tecnología seleccionada: HFC",
+        description: "Escenario: LENTITUD E INTERMITENCIA VÍA CABLEADO",
+        instruction: "La ruta queda preparada para incorporar los descartes específicos de HFC para este escenario.",
+        returnTo: "tecnologia_cableado"
+      },
+      seleccion_ftth_cableado: {
+        type: "checkpoint",
+        title: "Tecnología seleccionada: FTTH",
+        description: "Escenario: LENTITUD E INTERMITENCIA VÍA CABLEADO",
+        instruction: "La ruta queda preparada para incorporar los descartes específicos de FTTH para este escenario.",
+        returnTo: "tecnologia_cableado"
+      },
+      seleccion_hfc_wifi: {
+        type: "checkpoint",
+        title: "Tecnología seleccionada: HFC",
+        description: "Escenario: LENTITUD E INTERMITENCIA VÍA WIFI",
+        instruction: "La ruta queda preparada para incorporar los descartes específicos de HFC para este escenario.",
+        returnTo: "tecnologia_wifi"
+      },
+      seleccion_ftth_wifi: {
+        type: "checkpoint",
+        title: "Tecnología seleccionada: FTTH",
+        description: "Escenario: LENTITUD E INTERMITENCIA VÍA WIFI",
+        instruction: "La ruta queda preparada para incorporar los descartes específicos de FTTH para este escenario.",
+        returnTo: "tecnologia_wifi"
       },
 
       conexion: {
@@ -2084,6 +2356,117 @@ function renderStep() {
     `;
   }
 
+  if (step.type === "scenario") {
+    html += `
+      <div class="scenario-options">
+        ${step.options.map((option, index) => `
+          <button class="scenario-option" onclick="goTo('${option.next}', '${option.answer}')">
+            <span class="scenario-index">0${index + 1}</span>
+            <span class="scenario-copy">
+              <strong>${option.label}</strong>
+              <small>${option.detail}</small>
+            </span>
+            <span class="scenario-arrow" aria-hidden="true">→</span>
+          </button>
+        `).join("")}
+      </div>
+    `;
+  }
+
+  if (step.type === "technology") {
+    html += `
+      <div class="scenario-options technology-options">
+        ${step.options.map((option, index) => `
+          <button class="scenario-option technology-option" onclick="goTo('${option.next}', '${option.answer}')">
+            <span class="scenario-index">0${index + 1}</span>
+            <span class="scenario-copy">
+              <strong>${option.label}</strong>
+              <small>${option.detail}</small>
+            </span>
+            <span class="scenario-arrow" aria-hidden="true">→</span>
+          </button>
+        `).join("")}
+      </div>
+    `;
+  }
+
+  if (step.type === "checkpoint") {
+    html += `
+      <div class="technology-confirmation">
+        <span class="technology-confirmation-mark">✓</span>
+        <div>
+          <strong>Selección registrada</strong>
+          <p>${step.description}</p>
+          <small>${step.instruction}</small>
+        </div>
+      </div>
+      <div class="actions">
+        <button class="btn-primary" onclick="goTo('${step.returnTo}', 'Cambiar tecnología')">
+          ← Cambiar tecnología
+        </button>
+      </div>
+    `;
+  }
+
+  if (step.type === "closure") {
+    html += `
+      <div class="alert">
+        <strong>✓ SERVICIO RESTABLECIDO</strong>
+        <p>${step.instruction}</p>
+      </div>
+
+      <section class="instruction" style="margin-top:18px">
+        <h3 style="margin-top:0">1. Cierre de llamada al cliente</h3>
+        <p>“Gracias por confirmar, el servicio se encuentra restablecido, damos por finalizada la atención.”</p>
+        <p>“Se recomienda mantener conectado el router para asegurar la continuidad del servicio, ya que en ese horario se realizan actualizaciones automáticas.”</p>
+        <p>“Con el app Smart Home Claro puede revisar el estado de su conexión y reiniciar sus equipos desde su celular, sin necesidad de llamar.”</p>
+      </section>
+
+      <section class="instruction">
+        <h3 style="margin-top:0">2. Plantilla de tipificación</h3>
+        <p>Completa manualmente los datos variables y luego utiliza el botón para copiar la plantilla.</p>
+        <label for="hfcPhone"><strong>TELÉFONO</strong></label>
+        <input id="hfcPhone" type="text" placeholder="Ingresa el teléfono" oninput="updateHfcTemplatePreview()" style="display:block;width:100%;padding:10px;margin:6px 0 12px;border:1px solid #777;border-radius:6px">
+        <label for="hfcProblem"><strong>PROBLEMA DETECTADO</strong></label>
+        <textarea id="hfcProblem" placeholder="Describe el problema detectado" oninput="updateHfcTemplatePreview()" rows="2" style="display:block;width:100%;padding:10px;margin:6px 0 12px;border:1px solid #777;border-radius:6px"></textarea>
+        <label for="hfcChecks"><strong>DESCARTES REALIZADOS</strong></label>
+        <textarea id="hfcChecks" placeholder="Detalla los descartes realizados" oninput="updateHfcTemplatePreview()" rows="3" style="display:block;width:100%;padding:10px;margin:6px 0 12px;border:1px solid #777;border-radius:6px"></textarea>
+        <label for="hfcSolution"><strong>SOLUCIÓN</strong></label>
+        <textarea id="hfcSolution" placeholder="Describe la solución aplicada" oninput="updateHfcTemplatePreview()" rows="2" style="display:block;width:100%;padding:10px;margin:6px 0 12px;border:1px solid #777;border-radius:6px"></textarea>
+        <label for="hfcCallId"><strong>ID DE LLAMADA</strong></label>
+        <input id="hfcCallId" type="text" placeholder="Ingresa el ID de llamada" oninput="updateHfcTemplatePreview()" style="display:block;width:100%;padding:10px;margin:6px 0 12px;border:1px solid #777;border-radius:6px">
+        <label for="hfcAdvisorName"><strong>NOMBRE DEL ASESOR</strong></label>
+        <input id="hfcAdvisorName" type="text" placeholder="Escribe tu nombre" oninput="updateHfcTemplatePreview()" style="display:block;width:100%;padding:10px;margin:6px 0 12px;border:1px solid #777;border-radius:6px">
+        <label for="hfcAdvisorUser"><strong>USUARIO DEL ASESOR</strong></label>
+        <input id="hfcAdvisorUser" type="text" placeholder="Escribe tu usuario" oninput="updateHfcTemplatePreview()" style="display:block;width:100%;padding:10px;margin:6px 0 12px;border:1px solid #777;border-radius:6px">
+        <pre id="hfcTemplatePreview" style="white-space:pre-wrap;overflow-wrap:anywhere;background:#171717;color:#fff;padding:14px;border-radius:8px;border:1px solid #555">BACKOFFICE HITSS
+TELEFONO:
+PROBLEMA DETECTADO:
+DESCARTES REALIZADOS:
+SOLUCION:
+ID DE LLAMADA:
+NOMBRE DEL ASESOR:
+USUARIO DEL ASESOR:</pre>
+        <div class="actions">
+          <button class="btn-primary" type="button" onclick="copyHfcTemplate()">Copiar plantilla</button>
+        </div>
+        <small>El teléfono, ID de llamada, nombre y usuario del asesor se completan manualmente. No se autocompletan desde Helix.</small>
+      </section>
+
+      <section class="instruction">
+        <h3 style="margin-top:0">3. Cierre y tipificación en Helix</h3>
+        <p><strong>Categoría de resolución:</strong> BO.TEC SOLUCIONADO</p>
+        <p><strong>Clasificación mostrada en la captura:</strong> EQUIPOS CLARO → REINICIO ROUTER</p>
+        <p>Selecciona la clasificación que corresponda al registro y a la solución efectivamente realizada.</p>
+        <img src="${step.helixImage}" alt="Referencia de categoría de resolución en Helix: BO.TEC SOLUCIONADO, EQUIPOS CLARO, REINICIO ROUTER" style="display:block;max-width:100%;height:auto;border:1px solid #777;border-radius:8px;background:#fff;margin-top:10px">
+      </section>
+
+      <div class="actions">
+        <button class="btn-primary" onclick="resetFlow()">Finalizar y volver al menú</button>
+      </div>
+    `;
+  }
+
   if (step.type === "result") {
     const success = step.status === "success";
 
@@ -2100,6 +2483,15 @@ function renderStep() {
     `;
   }
 
+  // Navegación atrás independiente de Reiniciar: deshace solo la última decisión.
+  if (history.length > 0) {
+    html += `
+      <div class="actions" style="margin-top:14px; justify-content:flex-start">
+        <button class="btn-primary" type="button" onclick="goBack()">← Atrás</button>
+      </div>
+    `;
+  }
+
   content.innerHTML = html;
   renderHistory();
 }
@@ -2112,6 +2504,63 @@ function goTo(next, answer) {
 
   currentStep = next;
   renderStep();
+}
+
+function goBack() {
+  if (!history.length) return;
+  const previous = history.pop();
+  currentStep = previous.step;
+  renderStep();
+}
+
+function getHfcTemplateText() {
+  const value = (id) => document.getElementById(id)?.value.trim() || "";
+  return [
+    "BACKOFFICE HITSS",
+    `TELEFONO: ${value("hfcPhone")}`,
+    `PROBLEMA DETECTADO: ${value("hfcProblem")}`,
+    `DESCARTES REALIZADOS: ${value("hfcChecks")}`,
+    `SOLUCION: ${value("hfcSolution")}`,
+    `ID DE LLAMADA: ${value("hfcCallId")}`,
+    `NOMBRE DEL ASESOR: ${value("hfcAdvisorName")}`,
+    `USUARIO DEL ASESOR: ${value("hfcAdvisorUser")}`
+  ].join("\\n");
+}
+
+function updateHfcTemplatePreview() {
+  const preview = document.getElementById("hfcTemplatePreview");
+  if (preview) preview.textContent = getHfcTemplateText();
+}
+
+function copyHfcTemplate() {
+  const template = getHfcTemplateText();
+  updateHfcTemplatePreview();
+
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(template).then(() => {
+      const button = document.querySelector('button[onclick="copyHfcTemplate()"]');
+      if (button) button.textContent = "✓ Plantilla copiada";
+    }).catch(() => fallbackCopyHfcTemplate(template));
+  } else {
+    fallbackCopyHfcTemplate(template);
+  }
+}
+
+function fallbackCopyHfcTemplate(text) {
+  const field = document.createElement("textarea");
+  field.value = text;
+  field.style.position = "fixed";
+  field.style.opacity = "0";
+  document.body.appendChild(field);
+  field.select();
+  try {
+    document.execCommand("copy");
+    const button = document.querySelector('button[onclick="copyHfcTemplate()"]');
+    if (button) button.textContent = "✓ Plantilla copiada";
+  } catch (error) {
+    alert("No se pudo copiar automáticamente. Selecciona el texto de la plantilla y cópialo manualmente.");
+  }
+  field.remove();
 }
 
 function renderHistory() {
