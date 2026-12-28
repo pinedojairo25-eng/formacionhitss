@@ -1981,28 +1981,42 @@ const flows = {
         no: "hfc_activo_pendiente_conformidad_no_definir"
       },
       hfc_activo_pendiente_conformidad_no_definir: {
-        type: "scenario", status: "pending",
+        type: "scenario",
         title: "¿Cuál es la situación del cliente?",
         description: "Selecciona el inconveniente que reporta el cliente.",
         options: [
-          { label: "NO VISUALIZA SU RED", detail: "El cliente no visualiza el nombre de su red Wi-Fi.", next: "hfc_no_visualiza_red_visita_siac", answer: "No visualiza su red" },
-          { label: "NO NAVEGA POR WI-FI / CABLE ETHERNET", detail: "El cliente no puede navegar mediante Wi-Fi o cable Ethernet.", next: "hfc_no_navega_pendiente", answer: "No navega por Wi-Fi / cable Ethernet" }
+          { label: "NO VISUALIZA SU RED", detail: "El cliente no visualiza el nombre de su red Wi-Fi.", next: "hfc_no_visualiza_red", answer: "NO VISUALIZA SU RED" },
+          { label: "NO NAVEGA POR WI-FI / CABLE ETHERNET", detail: "El cliente no puede navegar mediante Wi-Fi o cable Ethernet.", next: "hfc_no_navega_pendiente", answer: "NO NAVEGA POR WI-FI / CABLE ETHERNET" }
+        ]
+      },
+      hfc_no_visualiza_red: {
+        type: "scenario",
+        title: "No visualiza su red",
+        description: "Se tiene que realizar configuraciones al router para que pueda visualizar su red Wi-Fi.",
+        options: [
+          { label: "NO SE PUEDE REMOTEAR EQUIPO", detail: "No es posible acceder remotamente al equipo.", next: "hfc_no_remotear_siac", answer: "NO SE PUEDE REMOTEAR EQUIPO" },
+          { label: "CONFIGURACIÓN REALIZADA", detail: "Se realizaron configuraciones al router.", next: "hfc_configuracion_realizada_pendiente", answer: "CONFIGURACIÓN REALIZADA" }
         ]
       },
       hfc_no_navega_pendiente: {
         type: "result", status: "pending",
-        instruction: "El procedimiento para «NO NAVEGA POR WI-FI / CABLE ETHERNET» queda pendiente de definición."
+        title: "NO NAVEGA POR WI-FI / CABLE ETHERNET",
+        instruction: "Esta opción queda pendiente de definir. No se ha agregado ningún procedimiento."
       },
-      hfc_no_visualiza_red_visita_siac: {
-        type: "hfc_no_red_visit_siac",
+      hfc_configuracion_realizada_pendiente: {
+        type: "result", status: "pending",
+        title: "CONFIGURACIÓN REALIZADA",
+        instruction: "Esta continuación queda pendiente de definir. No se ha agregado ningún procedimiento."
+      },
+      hfc_no_remotear_siac: {
+        type: "hfc_no_remotear_siac",
         title: "Generar visita técnica",
-        description: "Generar visita técnica porque no se puede remotear el equipo.",
-        instruction: "Registra la visita técnica en SIAC con la tipificación y el motivo de SOT indicados."
+        description: "No se puede remotear el equipo. Registra la visita técnica en SIAC con la tipificación indicada."
       },
-      hfc_no_visualiza_red_visita_cierre: {
-        type: "hfc_no_red_visit_closure",
-        title: "Cierre de atención – Visita técnica generada",
-        instruction: "Se genera una visita técnica para poder configurar el equipo."
+      hfc_no_remotear_cierre: {
+        type: "hfc_no_remotear_cierre",
+        title: "Cierre de atención",
+        instruction: "Se generó una visita técnica para poder configurar el equipo."
       },
       hfc_activo_pendiente_definir: {
         type: "result", status: "pending",
@@ -2597,24 +2611,24 @@ function copyHfcWifiVisitTemplate() {
   navigator.clipboard.writeText(textToCopy);
 }
 
-function updateNoRedTemplatePreview() {
+function updateHfcNoRemoteTemplate() {
   const value = (id) => document.getElementById(id)?.value || "";
-  const preview = document.getElementById("noRedTemplatePreview");
+  const preview = document.getElementById("hfcNoRemoteTemplate");
   if (!preview) return;
   preview.textContent = `BACKOFFICE HITSS
-TELÉFONO: ${value("noRedPhone")}
+TELÉFONO: ${value("hfcNoRemotePhone")}
 PROBLEMA DETECTADO: NO VISUALIZA SU RED, CLIENTE SIN SERVICIO.
 DESCARTES REALIZADOS: SE REALIZÓ BAJA POR ALTA, NO SE LOGRA CONFIGURAR EL EQUIPO YA QUE NO HAY ACCESO A SISTEMAS, SE GENERA VISITA.
 SOLUCIÓN: SE GENERA VISITA TÉCNICA PARA PODER CONFIGURAR EL EQUIPO.
-ID DE LLAMADA: ${value("noRedCallId")}
-NOMBRE DEL ASESOR: ${value("noRedAdvisorName")}
-USUARIO DEL ASESOR: ${value("noRedAdvisorUser")}`;
+ID DE LLAMADA: ${value("hfcNoRemoteCallId")}
+NOMBRE DEL ASESOR: ${value("hfcNoRemoteAdvisorName")}
+USUARIO DEL ASESOR: ${value("hfcNoRemoteAdvisorUser")}`;
 }
 
-function copyNoRedTemplate() {
-  updateNoRedTemplatePreview();
-  const textToCopy = document.getElementById("noRedTemplatePreview")?.textContent || "";
-  navigator.clipboard.writeText(textToCopy);
+function copyHfcNoRemoteTemplate() {
+  updateHfcNoRemoteTemplate();
+  const textToCopy = document.getElementById("hfcNoRemoteTemplate")?.textContent || "";
+  copyText(textToCopy);
 }
 
 function renderStep() {
@@ -2880,35 +2894,27 @@ USUARIO DEL ASESOR:</pre>
     `;
   }
 
-  if (step.type === "hfc_no_red_visit_siac") {
+  if (step.type === "hfc_no_remotear_siac") {
     html += `
       <div class="alert"><strong>⚠ GENERAR VISITA TÉCNICA</strong><p>${step.description}</p></div>
       <section class="instruction">
-        <h3 style="margin-top:0">1. GENERACIÓN DE VISITA TÉCNICA EN SIAC</h3>
-        <p>Registra la visita técnica con la siguiente tipificación:</p>
-        <div class="table-wrap" style="overflow-x:auto">
-          <table style="width:100%;border-collapse:collapse">
-            <thead><tr><th style="text-align:left;padding:9px;border-bottom:1px solid #999">Campo SIAC</th><th style="text-align:left;padding:9px;border-bottom:1px solid #999">Selección</th></tr></thead>
-            <tbody>
-              <tr><td style="padding:9px;border-bottom:1px solid #ddd">Tipo de trabajo</td><td style="padding:9px;border-bottom:1px solid #ddd"><strong>HFC - MANTENIMIENTO</strong></td></tr>
-              <tr><td style="padding:9px;border-bottom:1px solid #ddd">Subtipo de trabajo</td><td style="padding:9px;border-bottom:1px solid #ddd"><strong>MANTENIMIENTO HFC</strong></td></tr>
-              <tr><td style="padding:9px;border-bottom:1px solid #ddd">Tipo de servicio</td><td style="padding:9px;border-bottom:1px solid #ddd"><strong>INTERNET</strong></td></tr>
-              <tr><td style="padding:9px;border-bottom:1px solid #ddd">Motivo SOT</td><td style="padding:9px;border-bottom:1px solid #ddd"><strong>INT - SIN SERVICIO ROUTER SIN GESTIÓN</strong></td></tr>
-              <tr><td style="padding:9px;border-bottom:1px solid #ddd">Fecha de visita</td><td style="padding:9px;border-bottom:1px solid #ddd">Seleccionar fecha</td></tr>
-              <tr><td style="padding:9px">Horario</td><td style="padding:9px">Seleccionar horario</td></tr>
-            </tbody>
-          </table>
-        </div>
+        <h3 style="margin-top:0">TIPIFICACIÓN DE MOTIVO DE LA SOT – SIAC</h3>
+        <p><strong>Tipo de trabajo:</strong> HFC - MANTENIMIENTO</p>
+        <p><strong>Subtipo de trabajo:</strong> MANTENIMIENTO HFC</p>
+        <p><strong>Tipo de servicio:</strong> INTERNET</p>
+        <p><strong>Motivo SOT:</strong> INT - SIN SERVICIO ROUTER SIN GESTIÓN</p>
+        <p><strong>Fecha de visita:</strong> seleccionar fecha (DD/MM/AAAA)</p>
+        <p><strong>Horario:</strong> seleccionar horario disponible</p>
       </section>
       <div class="actions">
-        <button class="btn-primary" onclick="goTo('hfc_no_visualiza_red_visita_cierre','SOT generada · Continuar')">CONTINUAR AL CIERRE →</button>
+        <button class="btn-primary" onclick="goTo('hfc_no_remotear_cierre','Visita registrada · Continuar')">CONTINUAR AL CIERRE →</button>
       </div>
     `;
   }
 
-  if (step.type === "hfc_no_red_visit_closure") {
+  if (step.type === "hfc_no_remotear_cierre") {
     html += `
-      <div class="alert"><strong>⚠ VISITA TÉCNICA GENERADA</strong><p>${step.instruction}</p></div>
+      <div class="alert"><strong>✓ VISITA TÉCNICA GENERADA</strong><p>${step.instruction}</p></div>
       <section class="instruction">
         <h3 style="margin-top:0">1. SPEECH DE CIERRE DE ATENCIÓN</h3>
         <p>“De acuerdo a las verificaciones realizadas, es necesario programar una visita técnica. Por favor, manténgase atento a la llamada del técnico. Eso sería todo por nuestra parte.”</p>
@@ -2918,20 +2924,27 @@ USUARIO DEL ASESOR:</pre>
         <p>“Recuerde que también cuenta con la aplicación Mi Claro, donde podrá consultar sus recibos, revisar sus servicios contratados y realizar gestiones de manera rápida y sencilla, sin necesidad de acercarse a un centro de atención.”</p>
       </section>
       <section class="instruction">
-        <h3 style="margin-top:0">4. PLANTILLA – BACKOFFICE HITSS</h3>
-        <label for="noRedPhone"><strong>TELÉFONO</strong></label>
-        <input id="noRedPhone" type="text" placeholder="Completar teléfono del cliente" oninput="updateNoRedTemplatePreview()" style="display:block;width:100%;padding:10px;margin:6px 0 12px;border:1px solid #777;border-radius:6px">
+        <h3 style="margin-top:0">4. PLANTILLA BACKOFFICE HITSS</h3>
+        <label for="hfcNoRemotePhone"><strong>TELÉFONO</strong></label>
+        <input id="hfcNoRemotePhone" type="text" placeholder="Completar teléfono del cliente" oninput="updateHfcNoRemoteTemplate()" style="display:block;width:100%;box-sizing:border-box;padding:10px;margin:6px 0 12px;background:#383838;color:#fff;border:1px solid #555;border-radius:5px">
         <p><strong>PROBLEMA DETECTADO:</strong> NO VISUALIZA SU RED, CLIENTE SIN SERVICIO.</p>
         <p><strong>DESCARTES REALIZADOS:</strong> SE REALIZÓ BAJA POR ALTA, NO SE LOGRA CONFIGURAR EL EQUIPO YA QUE NO HAY ACCESO A SISTEMAS, SE GENERA VISITA.</p>
         <p><strong>SOLUCIÓN:</strong> SE GENERA VISITA TÉCNICA PARA PODER CONFIGURAR EL EQUIPO.</p>
-        <label for="noRedCallId"><strong>ID DE LLAMADA</strong></label>
-        <input id="noRedCallId" type="text" placeholder="Completar ID de llamada" oninput="updateNoRedTemplatePreview()" style="display:block;width:100%;padding:10px;margin:6px 0 12px;border:1px solid #777;border-radius:6px">
-        <label for="noRedAdvisorName"><strong>NOMBRE DEL ASESOR</strong></label>
-        <input id="noRedAdvisorName" type="text" placeholder="Completar nombre del asesor" oninput="updateNoRedTemplatePreview()" style="display:block;width:100%;padding:10px;margin:6px 0 12px;border:1px solid #777;border-radius:6px">
-        <label for="noRedAdvisorUser"><strong>USUARIO DEL ASESOR</strong></label>
-        <input id="noRedAdvisorUser" type="text" placeholder="Completar usuario del asesor" oninput="updateNoRedTemplatePreview()" style="display:block;width:100%;padding:10px;margin:6px 0 12px;border:1px solid #777;border-radius:6px">
-        <pre id="noRedTemplatePreview" style="white-space:pre-wrap;overflow-wrap:anywhere;background:#171717;color:#fff;padding:14px;border-radius:8px;border:1px solid #555"></pre>
-        <div class="actions"><button class="btn-primary" type="button" onclick="copyNoRedTemplate()">Copiar plantilla</button></div>
+        <label for="hfcNoRemoteCallId"><strong>ID DE LLAMADA</strong></label>
+        <input id="hfcNoRemoteCallId" type="text" placeholder="Completar ID de llamada" oninput="updateHfcNoRemoteTemplate()" style="display:block;width:100%;box-sizing:border-box;padding:10px;margin:6px 0 12px;background:#383838;color:#fff;border:1px solid #555;border-radius:5px">
+        <label for="hfcNoRemoteAdvisorName"><strong>NOMBRE DEL ASESOR</strong></label>
+        <input id="hfcNoRemoteAdvisorName" type="text" placeholder="Completar nombre del asesor" oninput="updateHfcNoRemoteTemplate()" style="display:block;width:100%;box-sizing:border-box;padding:10px;margin:6px 0 12px;background:#383838;color:#fff;border:1px solid #555;border-radius:5px">
+        <label for="hfcNoRemoteAdvisorUser"><strong>USUARIO DEL ASESOR</strong></label>
+        <input id="hfcNoRemoteAdvisorUser" type="text" placeholder="Completar usuario del asesor" oninput="updateHfcNoRemoteTemplate()" style="display:block;width:100%;box-sizing:border-box;padding:10px;margin:6px 0 12px;background:#383838;color:#fff;border:1px solid #555;border-radius:5px">
+        <pre id="hfcNoRemoteTemplate" style="white-space:pre-wrap;overflow-wrap:anywhere;background:#171717;color:#fff;padding:14px;border-radius:8px;border:1px solid #555">BACKOFFICE HITSS
+TELÉFONO:
+PROBLEMA DETECTADO: NO VISUALIZA SU RED, CLIENTE SIN SERVICIO.
+DESCARTES REALIZADOS: SE REALIZÓ BAJA POR ALTA, NO SE LOGRA CONFIGURAR EL EQUIPO YA QUE NO HAY ACCESO A SISTEMAS, SE GENERA VISITA.
+SOLUCIÓN: SE GENERA VISITA TÉCNICA PARA PODER CONFIGURAR EL EQUIPO.
+ID DE LLAMADA:
+NOMBRE DEL ASESOR:
+USUARIO DEL ASESOR:</pre>
+        <div class="actions"><button class="btn-primary" type="button" onclick="copyHfcNoRemoteTemplate()">Copiar plantilla</button></div>
       </section>
       <section class="instruction">
         <h3 style="margin-top:0">5. CIERRE – TIPIFICACIÓN HELIX</h3>
@@ -2940,7 +2953,6 @@ USUARIO DEL ASESOR:</pre>
       </section>
       <div class="actions"><button class="btn-primary" onclick="resetFlow()">Finalizar y volver al menú</button></div>
     `;
-    updateNoRedTemplatePreview();
   }
 
   if (step.type === "hfc_active_pending_visit_siac") {
@@ -3309,6 +3321,21 @@ function fallbackCopyHfcTemplate(text) {
     alert("No se pudo copiar automáticamente. Selecciona el texto de la plantilla y cópialo manualmente.");
   }
   field.remove();
+}
+
+function copyText(value) {
+  const textValue = String(value || "");
+  if (navigator.clipboard && window.isSecureContext) {
+    navigator.clipboard.writeText(textValue).then(() => alert("Plantilla copiada."));
+  } else {
+    const area = document.createElement("textarea");
+    area.value = textValue;
+    document.body.appendChild(area);
+    area.select();
+    document.execCommand("copy");
+    area.remove();
+    alert("Plantilla copiada.");
+  }
 }
 
 function renderHistory() {
