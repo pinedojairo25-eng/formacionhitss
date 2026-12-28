@@ -1971,7 +1971,18 @@ const flows = {
       },
       hfc_activo_pendiente_prueba_servicio: {
         type: "info", title: "Recordatorio: validar nuevamente el servicio con el cliente",
-        instruction: "Solicita al cliente que pruebe nuevamente el servicio. Verifica que pueda conectarse, navegar y confirma que todo se encuentre operativo."
+        instruction: "Solicita al cliente que pruebe nuevamente el servicio. Verifica que pueda conectarse, navegar y confirma que todo se encuentre operativo.",
+        next: "hfc_activo_pendiente_conformidad"
+      },
+      hfc_activo_pendiente_conformidad: {
+        type: "question", title: "¿El cliente brinda conformidad?",
+        description: "Registra si el cliente confirma que el servicio funciona correctamente.",
+        yes: "hfc_activo_pendiente_conformidad_si_cierre",
+        no: "hfc_activo_pendiente_conformidad_no_definir"
+      },
+      hfc_activo_pendiente_conformidad_no_definir: {
+        type: "result", status: "pending",
+        instruction: "La ruta NO de «¿El cliente brinda conformidad?» está pendiente de definición. No se asigna un procedimiento en esta versión."
       },
       hfc_activo_pendiente_definir: {
         type: "result", status: "pending",
@@ -1986,12 +1997,12 @@ const flows = {
         instruction: "La acción y tipificación posterior a la conformidad del cliente están pendientes de definición."
       },
       hfc_activo_pendiente_conformidad_si_cierre: {
-        type: "hfc_active_pending_closure",
-        title: "Cierre de atención: servicio recuperado",
+        type: "hfc_service_recovered_closure",
+        title: "Cierre de atención: solucionado provisión – servicio recuperado",
         instruction: "El cliente realizó las pruebas de conexión y navegación y brindó conformidad.",
-        problem: "EQUIPO Y/O ETIQUETA EN ESTADO ACTIVO PENDIENTE.",
-        checks: "SE REALIZA BAJA Y ALTA DEL EQUIPO PARA VALIDAR LA RECUPERACIÓN DE LA ETIQUETA. POSTERIORMENTE, SE SOLICITA AL CLIENTE REALIZAR NUEVAMENTE LAS PRUEBAS DE CONEXIÓN Y NAVEGACIÓN. CLIENTE CONFIRMA QUE PUEDE CONECTARSE Y NAVEGAR.",
-        solution: "SE REGULARIZA EL ESTADO DEL EQUIPO MEDIANTE BAJA Y ALTA. CLIENTE REALIZA LAS PRUEBAS Y BRINDA CONFORMIDAD CON EL SERVICIO.",
+        problem: "CLIENTE REPORTA INCONVENIENTES DEL SERVICIO, EQUIPO Y ETIQUETA FIGURABA EN ESTADO ACTIVO PENDIENTE.",
+        checks: "SE REALIZA BAJA Y ALTA DEL EQUIPO, POSTERIORMENTE SE SOLICITA AL CLIENTE REALIZAR PRUEBAS DE CONEXIÓN Y NAVEGACIÓN, CLIENTE CONFIRMA QUE EL SERVICIO FUNCIONA CORRECTAMENTE.",
+        solution: "SE REGULARIZA EL ESTADO DEL EQUIPO MEDIANTE BAJA Y ALTA, CLIENTE REALIZA LAS PRUEBAS Y BRINDA CONFORMIDAD DEL SERVICIO.",
         helixImage: HFC_REF_HELIX_ACTIVE_PENDING
       },
       hfc_activo_pendiente_visita_siac: {
@@ -2900,6 +2911,45 @@ NOMBRE Y USUARIO DEL ASESOR:</pre>
     `;
   }
 
+  if (step.type === "hfc_service_recovered_closure") {
+    html += `
+      <div class="alert"><strong>✓ SERVICIO RECUPERADO</strong><p>${step.instruction}</p></div>
+      <section class="instruction">
+        <h3 style="margin-top:0">1. SPEECH DE CIERRE DE ATENCIÓN</h3>
+        <p>“Gracias por confirmar que su servicio ya se encuentra restablecido”.</p>
+        <h3>2. RECOMENDACIÓN DE SERVICIO</h3>
+        <p>“Le recomendamos mantener su router conectado para garantizar la continuidad de su servicio y permitir que reciba actualizaciones automáticas”.</p>
+        <h3>3. RECOMENDACIÓN DE VALOR – SMART HOME DE MI CLARO</h3>
+        <p>“Además, desde Mi Claro puede conocer y utilizar Smart Home para gestionar los equipos compatibles de su hogar de manera sencilla”.</p>
+        <p><strong>Nota:</strong> recomendación de valor propuesta, pendiente de tu revisión y aprobación.</p>
+      </section>
+      <section class="instruction">
+        <h3 style="margin-top:0">4. PLANTILLA – BACKOFFICE HITSS</h3>
+        <label for="recoveredPhone"><strong>TELÉFONO</strong></label>
+        <input id="recoveredPhone" type="text" placeholder="Completar teléfono del cliente" oninput="updateRecoveredTemplatePreview()" style="display:block;width:100%;padding:10px;margin:6px 0 12px;border:1px solid #777;border-radius:6px">
+        <p><strong>PROBLEMA DETECTADO:</strong> ${step.problem}</p>
+        <p><strong>DESCARTES REALIZADOS:</strong> ${step.checks}</p>
+        <p><strong>SOLUCIÓN:</strong> ${step.solution}</p>
+        <label for="recoveredCallId"><strong>ID DE LLAMADA</strong></label>
+        <input id="recoveredCallId" type="text" placeholder="Completar ID de llamada" oninput="updateRecoveredTemplatePreview()" style="display:block;width:100%;padding:10px;margin:6px 0 12px;border:1px solid #777;border-radius:6px">
+        <label for="recoveredAdvisorName"><strong>NOMBRE DEL ASESOR</strong></label>
+        <input id="recoveredAdvisorName" type="text" placeholder="Completar nombre del asesor" oninput="updateRecoveredTemplatePreview()" style="display:block;width:100%;padding:10px;margin:6px 0 12px;border:1px solid #777;border-radius:6px">
+        <label for="recoveredAdvisorUser"><strong>USUARIO DEL ASESOR</strong></label>
+        <input id="recoveredAdvisorUser" type="text" placeholder="Completar usuario del asesor" oninput="updateRecoveredTemplatePreview()" style="display:block;width:100%;padding:10px;margin:6px 0 12px;border:1px solid #777;border-radius:6px">
+        <pre id="recoveredTemplatePreview" style="white-space:pre-wrap;overflow-wrap:anywhere;background:#171717;color:#fff;padding:14px;border-radius:8px;border:1px solid #555"></pre>
+        <div class="actions"><button class="btn-primary" type="button" onclick="copyRecoveredTemplate()">Copiar plantilla</button></div>
+      </section>
+      <section class="instruction">
+        <h3 style="margin-top:0">5. CIERRE Y TIPIFICACIÓN EN HELIX</h3>
+        <p><strong>Categoría de resolución:</strong> BO.TEC SOLUCIONADO</p>
+        <p><strong>Clasificación:</strong> PROVISION → INCOGNITO-EQUIP Y PAQUE</p>
+        <img src="${step.helixImage}" alt="Captura referencial de Helix: BO.TEC SOLUCIONADO, PROVISION, INCOGNITO-EQUIP Y PAQUE" style="display:block;width:100%;max-width:520px;height:auto;border:1px solid #777;border-radius:8px;background:#fff;margin-top:10px">
+      </section>
+      <div class="actions"><button class="btn-primary" onclick="resetFlow()">Finalizar y volver al menú</button></div>
+    `;
+    updateRecoveredTemplatePreview();
+  }
+
   if (step.type === "hfc_active_pending_closure") {
     html += `
       <div class="alert"><strong>✓ SERVICIO RECUPERADO</strong><p>${step.instruction}</p></div>
@@ -3085,6 +3135,28 @@ function goBack() {
   const previous = history.pop();
   currentStep = previous.step;
   renderStep();
+}
+
+function getRecoveredTemplateText() {
+  const value = (id) => document.getElementById(id)?.value.trim() || "";
+  return [
+    "BACKOFFICE HITSS",
+    `TELÉFONO: ${value("recoveredPhone")}`,
+    "PROBLEMA DETECTADO: CLIENTE REPORTA INCONVENIENTES DEL SERVICIO, EQUIPO Y ETIQUETA FIGURABA EN ESTADO ACTIVO PENDIENTE.",
+    "DESCARTES REALIZADOS: SE REALIZA BAJA Y ALTA DEL EQUIPO, POSTERIORMENTE SE SOLICITA AL CLIENTE REALIZAR PRUEBAS DE CONEXIÓN Y NAVEGACIÓN, CLIENTE CONFIRMA QUE EL SERVICIO FUNCIONA CORRECTAMENTE.",
+    "SOLUCIÓN: SE REGULARIZA EL ESTADO DEL EQUIPO MEDIANTE BAJA Y ALTA, CLIENTE REALIZA LAS PRUEBAS Y BRINDA CONFORMIDAD DEL SERVICIO.",
+    `ID DE LLAMADA: ${value("recoveredCallId")}`,
+    `NOMBRE DEL ASESOR: ${value("recoveredAdvisorName")}`,
+    `USUARIO DEL ASESOR: ${value("recoveredAdvisorUser")}`
+  ].join("\n");
+}
+function updateRecoveredTemplatePreview() {
+  const preview = document.getElementById("recoveredTemplatePreview");
+  if (preview) preview.textContent = getRecoveredTemplateText();
+}
+function copyRecoveredTemplate() {
+  const text = getRecoveredTemplateText();
+  if (navigator.clipboard?.writeText) navigator.clipboard.writeText(text);
 }
 
 function getHfcTemplateText() {
