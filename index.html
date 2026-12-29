@@ -2005,20 +2005,25 @@ const flows = {
       },
       hfc_configuracion_realizada_pendiente: {
         type: "question",
-        title: "Una vez realizada la configuración, ¿se restableció el servicio? ¿Ya puede navegar?",
-        description: "Confirma con el cliente si el servicio quedó restablecido después de las configuraciones.",
-        yes: "hfc_configuracion_realizada_cierre_conformidad",
-        no: "hfc_configuracion_realizada_no_pendiente"
+        title: "Validación del servicio",
+        description: "Una vez realizada la configuración, ¿se restableció el servicio? ¿Ya puede navegar?",
+        yes: "hfc_config_wifi_conformidad_cierre",
+        no: "hfc_config_wifi_visita_siac"
       },
-      hfc_configuracion_realizada_no_pendiente: {
-        type: "result", status: "pending",
-        title: "CONFIGURACIÓN REALIZADA – SERVICIO NO RESTABLECIDO",
-        instruction: "Esta continuación queda pendiente de definir. No se ha agregado ningún procedimiento."
+      hfc_config_wifi_visita_siac: {
+        type: "hfc_config_wifi_visit_siac",
+        title: "Generar visita técnica",
+        description: "El servicio no se restableció después de realizar las configuraciones. Registra la visita técnica en SIAC con la tipificación indicada."
       },
-      hfc_configuracion_realizada_cierre_conformidad: {
-        type: "hfc_wifi_configuracion_conformidad",
+      hfc_config_wifi_conformidad_cierre: {
+        type: "hfc_config_wifi_conformidad_closure",
         title: "Cierre de atención por conformidad",
-        instruction: "El asesor realizó las configuraciones y el cliente confirma que el servicio funciona correctamente."
+        instruction: "El cliente confirma que, luego de las configuraciones realizadas, el servicio se encuentra restablecido."
+      },
+      hfc_config_wifi_visita_cierre: {
+        type: "hfc_config_wifi_visit_closure",
+        title: "Cierre de atención: visita técnica generada",
+        instruction: "Luego de realizar las configuraciones, el inconveniente persiste y se genera una visita técnica."
       },
       hfc_no_remotear_siac: {
         type: "hfc_no_remotear_siac",
@@ -2623,24 +2628,24 @@ function copyHfcWifiVisitTemplate() {
   navigator.clipboard.writeText(textToCopy);
 }
 
-function updateHfcWifiConfigTemplatePreview() {
+function updateHfcNoRemoteTemplate() {
   const value = (id) => document.getElementById(id)?.value || "";
-  const preview = document.getElementById("hfcWifiConfigTemplatePreview");
+  const preview = document.getElementById("hfcNoRemoteTemplate");
   if (!preview) return;
   preview.textContent = `BACKOFFICE HITSS
-TELÉFONO: ${value("hfcWifiConfigPhone")}
-PROBLEMA DETECTADO: CLIENTE SIN SERVICIO, NO PUEDE VISUALIZAR SU RED WIFI.
-DESCARTES REALIZADOS: SE REALIZA BAJA Y ALTA YA QUE SE DETECTA ACTIVO PENDIENTE, POSTERIOR A ELLO SE REALIZAN CONFIGURACIONES YA QUE EL CLIENTE NO PUEDE VISUALIZAR SU RED. CLIENTE CONFIRMA QUE EL SERVICIO FUNCIONA CORRECTAMENTE.
-SOLUCIÓN: SE REGULARIZA EL ESTADO DEL EQUIPO MEDIANTE BAJA Y ALTA Y CONFIGURACIONES A NIVEL SISTEMA, BRINDA LA CONFORMIDAD DEL SERVICIO.
-ID DE LLAMADA: ${value("hfcWifiConfigCallId")}
-NOMBRE DEL ASESOR: ${value("hfcWifiConfigAdvisor")}
-USUARIO DEL ASESOR: ${value("hfcWifiConfigUser")}`;
+TELÉFONO: ${value("hfcNoRemotePhone")}
+PROBLEMA DETECTADO: NO VISUALIZA SU RED, CLIENTE SIN SERVICIO.
+DESCARTES REALIZADOS: SE REALIZÓ BAJA POR ALTA, NO SE LOGRA CONFIGURAR EL EQUIPO YA QUE NO HAY ACCESO A SISTEMAS, SE GENERA VISITA.
+SOLUCIÓN: SE GENERA VISITA TÉCNICA PARA PODER CONFIGURAR EL EQUIPO.
+ID DE LLAMADA: ${value("hfcNoRemoteCallId")}
+NOMBRE DEL ASESOR: ${value("hfcNoRemoteAdvisorName")}
+USUARIO DEL ASESOR: ${value("hfcNoRemoteAdvisorUser")}`;
 }
 
-function copyHfcWifiConfigTemplate() {
-  updateHfcWifiConfigTemplatePreview();
-  const textToCopy = document.getElementById("hfcWifiConfigTemplatePreview")?.textContent || "";
-  navigator.clipboard.writeText(textToCopy);
+function copyHfcNoRemoteTemplate() {
+  updateHfcNoRemoteTemplate();
+  const textToCopy = document.getElementById("hfcNoRemoteTemplate")?.textContent || "";
+  copyText(textToCopy);
 }
 
 function renderStep() {
@@ -2906,42 +2911,22 @@ USUARIO DEL ASESOR:</pre>
     `;
   }
 
-  if (step.type === "hfc_wifi_configuracion_conformidad") {
+  if (step.type === "hfc_config_wifi_visit_siac") {
     html += `
-      <div class="alert"><strong>✓ SERVICIO RESTABLECIDO</strong><p>${step.instruction}</p></div>
-      <section class="instruction" style="margin-top:18px">
-        <h3 style="margin-top:0">1. SPEECH DE CIERRE DE ATENCIÓN</h3>
-        <p>“Hemos realizado las configuraciones correspondientes y, de acuerdo a su conformidad, el servicio ya se encuentra restablecido. Con eso, damos por finalizada nuestra atención.”</p>
-        <h3>2. RECOMENDACIÓN DE SERVICIO</h3>
-        <p>“Le recomendamos mantener su router conectado para garantizar la continuidad del servicio y permitir que reciba las actualizaciones automáticas que se realizan durante la madrugada.”</p>
-        <h3>3. RECOMENDACIÓN DE VALOR – MI CLARO</h3>
-        <p>“Recuerde que también cuenta con la aplicación Mi Claro, donde puede consultar sus recibos, revisar sus servicios contratados y realizar gestiones de manera rápida y sencilla, sin necesidad de acercarse a un centro de atención.”</p>
-      </section>
+      <div class="alert"><strong>⚠ GENERAR VISITA TÉCNICA</strong><p>${step.description}</p></div>
       <section class="instruction">
-        <h3 style="margin-top:0">4. PLANTILLA BACKOFFICE HITSS</h3>
-        <label for="hfcWifiConfigPhone" style="display:block;margin:8px 0 6px"><strong>TELÉFONO</strong></label>
-        <input id="hfcWifiConfigPhone" type="text" placeholder="Completar teléfono del cliente" oninput="updateHfcWifiConfigTemplatePreview()" style="display:block;width:100%;box-sizing:border-box;padding:10px;margin:0 0 12px;background:#383838;color:#fff;border:1px solid #555;border-radius:5px">
-        <p><strong>PROBLEMA DETECTADO:</strong> CLIENTE SIN SERVICIO, NO PUEDE VISUALIZAR SU RED WIFI.</p>
-        <p><strong>DESCARTES REALIZADOS:</strong> SE REALIZA BAJA Y ALTA YA QUE SE DETECTA ACTIVO PENDIENTE, POSTERIOR A ELLO SE REALIZAN CONFIGURACIONES YA QUE EL CLIENTE NO PUEDE VISUALIZAR SU RED. CLIENTE CONFIRMA QUE EL SERVICIO FUNCIONA CORRECTAMENTE.</p>
-        <p><strong>SOLUCIÓN:</strong> SE REGULARIZA EL ESTADO DEL EQUIPO MEDIANTE BAJA Y ALTA Y CONFIGURACIONES A NIVEL SISTEMA, BRINDA LA CONFORMIDAD DEL SERVICIO.</p>
-        <label for="hfcWifiConfigCallId" style="display:block;margin:8px 0 6px"><strong>ID DE LLAMADA</strong></label>
-        <input id="hfcWifiConfigCallId" type="text" placeholder="Completar ID de llamada" oninput="updateHfcWifiConfigTemplatePreview()" style="display:block;width:100%;box-sizing:border-box;padding:10px;margin:0 0 12px;background:#383838;color:#fff;border:1px solid #555;border-radius:5px">
-        <label for="hfcWifiConfigAdvisor" style="display:block;margin:8px 0 6px"><strong>NOMBRE DEL ASESOR</strong></label>
-        <input id="hfcWifiConfigAdvisor" type="text" placeholder="Completar nombre del asesor" oninput="updateHfcWifiConfigTemplatePreview()" style="display:block;width:100%;box-sizing:border-box;padding:10px;margin:0 0 12px;background:#383838;color:#fff;border:1px solid #555;border-radius:5px">
-        <label for="hfcWifiConfigUser" style="display:block;margin:8px 0 6px"><strong>USUARIO DEL ASESOR</strong></label>
-        <input id="hfcWifiConfigUser" type="text" placeholder="Completar usuario del asesor" oninput="updateHfcWifiConfigTemplatePreview()" style="display:block;width:100%;box-sizing:border-box;padding:10px;margin:0 0 12px;background:#383838;color:#fff;border:1px solid #555;border-radius:5px">
-        <h4 style="margin:8px 0">Vista previa de la plantilla completa</h4>
-        <pre id="hfcWifiConfigTemplatePreview" style="display:block;width:100%;box-sizing:border-box;white-space:pre-wrap;overflow-wrap:anywhere;background:#171717;color:#fff;padding:14px;margin:8px 0 12px;border-radius:8px;border:1px solid #555"></pre>
-        <div class="actions"><button class="btn-primary" type="button" onclick="copyHfcWifiConfigTemplate()">COPIAR PLANTILLA</button></div>
+        <h3 style="margin-top:0">TIPIFICACIÓN DEL MOTIVO DE LA SOT – SIAC</h3>
+        <p><strong>Tipo de trabajo:</strong> HFC - MANTENIMIENTO</p>
+        <p><strong>Subtipo de trabajo:</strong> MANTENIMIENTO HFC</p>
+        <p><strong>Tipo de servicio:</strong> INTERNET</p>
+        <p><strong>Motivo SOT:</strong> INT - SIN SERVICIO CONFIGURACIÓN WIFI SIN SOLUCIÓN</p>
+        <p><strong>Fecha de visita:</strong> seleccionar fecha (DD/MM/AAAA)</p>
+        <p><strong>Horario:</strong> seleccionar horario disponible</p>
       </section>
-      <section class="instruction">
-        <h3 style="margin-top:0">5. CIERRE – TIPIFICACIÓN HELIX</h3>
-        <p><strong>Categoría de resolución:</strong> BO.TEC SOLUCIONADO</p>
-        <p><strong>Clasificación:</strong> EQUIPOS CLARO → WIFI-CONFIGURACION</p>
-      </section>
-      <div class="actions"><button class="btn-primary" onclick="resetFlow()">Finalizar y volver al menú</button></div>
+      <div class="actions">
+        <button class="btn-primary" onclick="goTo('hfc_config_wifi_visita_cierre','Visita registrada · Continuar')">CONTINUAR AL CIERRE →</button>
+      </div>
     `;
-    setTimeout(updateHfcWifiConfigTemplatePreview, 0);
   }
 
   if (step.type === "hfc_no_remotear_siac") {
@@ -2975,6 +2960,17 @@ USUARIO DEL ASESOR:</pre>
       </section>
       <section class="instruction">
         <h3 style="margin-top:0">4. PLANTILLA BACKOFFICE HITSS</h3>
+        <label for="hfcNoRemotePhone"><strong>TELÉFONO</strong></label>
+        <input id="hfcNoRemotePhone" type="text" placeholder="Completar teléfono del cliente" oninput="updateHfcNoRemoteTemplate()" style="display:block;width:100%;box-sizing:border-box;padding:10px;margin:6px 0 12px;background:#383838;color:#fff;border:1px solid #555;border-radius:5px">
+        <p><strong>PROBLEMA DETECTADO:</strong> NO VISUALIZA SU RED, CLIENTE SIN SERVICIO.</p>
+        <p><strong>DESCARTES REALIZADOS:</strong> SE REALIZÓ BAJA POR ALTA, NO SE LOGRA CONFIGURAR EL EQUIPO YA QUE NO HAY ACCESO A SISTEMAS, SE GENERA VISITA.</p>
+        <p><strong>SOLUCIÓN:</strong> SE GENERA VISITA TÉCNICA PARA PODER CONFIGURAR EL EQUIPO.</p>
+        <label for="hfcNoRemoteCallId"><strong>ID DE LLAMADA</strong></label>
+        <input id="hfcNoRemoteCallId" type="text" placeholder="Completar ID de llamada" oninput="updateHfcNoRemoteTemplate()" style="display:block;width:100%;box-sizing:border-box;padding:10px;margin:6px 0 12px;background:#383838;color:#fff;border:1px solid #555;border-radius:5px">
+        <label for="hfcNoRemoteAdvisorName"><strong>NOMBRE DEL ASESOR</strong></label>
+        <input id="hfcNoRemoteAdvisorName" type="text" placeholder="Completar nombre del asesor" oninput="updateHfcNoRemoteTemplate()" style="display:block;width:100%;box-sizing:border-box;padding:10px;margin:6px 0 12px;background:#383838;color:#fff;border:1px solid #555;border-radius:5px">
+        <label for="hfcNoRemoteAdvisorUser"><strong>USUARIO DEL ASESOR</strong></label>
+        <input id="hfcNoRemoteAdvisorUser" type="text" placeholder="Completar usuario del asesor" oninput="updateHfcNoRemoteTemplate()" style="display:block;width:100%;box-sizing:border-box;padding:10px;margin:6px 0 12px;background:#383838;color:#fff;border:1px solid #555;border-radius:5px">
         <pre id="hfcNoRemoteTemplate" style="white-space:pre-wrap;overflow-wrap:anywhere;background:#171717;color:#fff;padding:14px;border-radius:8px;border:1px solid #555">BACKOFFICE HITSS
 TELÉFONO:
 PROBLEMA DETECTADO: NO VISUALIZA SU RED, CLIENTE SIN SERVICIO.
@@ -2983,7 +2979,7 @@ SOLUCIÓN: SE GENERA VISITA TÉCNICA PARA PODER CONFIGURAR EL EQUIPO.
 ID DE LLAMADA:
 NOMBRE DEL ASESOR:
 USUARIO DEL ASESOR:</pre>
-        <div class="actions"><button class="btn-primary" type="button" onclick="copyText(document.getElementById('hfcNoRemoteTemplate').innerText)">Copiar plantilla</button></div>
+        <div class="actions"><button class="btn-primary" type="button" onclick="copyHfcNoRemoteTemplate()">Copiar plantilla</button></div>
       </section>
       <section class="instruction">
         <h3 style="margin-top:0">5. CIERRE – TIPIFICACIÓN HELIX</h3>
@@ -2992,6 +2988,102 @@ USUARIO DEL ASESOR:</pre>
       </section>
       <div class="actions"><button class="btn-primary" onclick="resetFlow()">Finalizar y volver al menú</button></div>
     `;
+  }
+
+  if (step.type === "hfc_config_wifi_conformidad_closure") {
+    html += `
+      <div class="alert"><strong>✓ SERVICIO RESTABLECIDO</strong><p>${step.instruction}</p></div>
+      <section class="instruction">
+        <h3 style="margin-top:0">1. SPEECH DE CIERRE DE ATENCIÓN</h3>
+        <p>“Hemos realizado las configuraciones correspondientes y, de acuerdo a su conformidad, el servicio ya se encuentra restablecido. Con eso, damos por finalizada nuestra atención.”</p>
+        <h3>2. RECOMENDACIÓN DE SERVICIO</h3>
+        <p>“Le recomendamos mantener su router conectado para garantizar la continuidad del servicio y permitir que reciba las actualizaciones automáticas que se realizan durante la madrugada.”</p>
+        <h3>3. RECOMENDACIÓN DE VALOR – MI CLARO</h3>
+        <p>“Recuerde que también cuenta con la aplicación Mi Claro, donde puede consultar sus recibos, revisar sus servicios contratados y realizar gestiones de manera rápida y sencilla, sin necesidad de acercarse a un centro de atención.”</p>
+      </section>
+      <section class="instruction">
+        <h3 style="margin-top:0">4. PLANTILLA – BACKOFFICE HITSS</h3>
+        <div style="display:block;width:100%;margin:0 0 14px">
+          <label for="wifiYesPhone" style="display:block;margin:0 0 6px"><strong>TELÉFONO</strong></label>
+          <input id="wifiYesPhone" type="text" autocomplete="off" placeholder="Completar teléfono del cliente" oninput="updateWifiYesTemplatePreview()" style="display:block;width:100%;box-sizing:border-box;padding:10px;margin:0;border:1px solid #777;border-radius:5px;background:#383838;color:#fff">
+        </div>
+        <p><strong>PROBLEMA DETECTADO:</strong> CLIENTE SIN SERVICIO, NO VISUALIZA SU RED WI-FI.</p>
+        <p><strong>DESCARTES REALIZADOS:</strong> SE REALIZA BAJA Y ALTA YA QUE SE DETECTA ACTIVO PENDIENTE. POSTERIOR A ELLO SE REALIZAN CONFIGURACIONES, YA QUE EL CLIENTE NO PUEDE VISUALIZAR SU RED. CLIENTE CONFIRMA QUE EL SERVICIO FUNCIONA CORRECTAMENTE.</p>
+        <p><strong>SOLUCIÓN:</strong> SE REGULARIZA EL ESTADO DEL EQUIPO MEDIANTE BAJA Y ALTA Y CONFIGURACIONES A NIVEL SISTEMA. EL CLIENTE BRINDA LA CONFORMIDAD DEL SERVICIO.</p>
+        <div style="display:block;width:100%;margin:0 0 14px">
+          <label for="wifiYesCallId" style="display:block;margin:0 0 6px"><strong>ID DE LLAMADA</strong></label>
+          <input id="wifiYesCallId" type="text" autocomplete="off" placeholder="Completar ID de llamada" oninput="updateWifiYesTemplatePreview()" style="display:block;width:100%;box-sizing:border-box;padding:10px;margin:0;border:1px solid #777;border-radius:5px;background:#383838;color:#fff">
+        </div>
+        <div style="display:block;width:100%;margin:0 0 14px">
+          <label for="wifiYesAdvisorName" style="display:block;margin:0 0 6px"><strong>NOMBRE DEL ASESOR</strong></label>
+          <input id="wifiYesAdvisorName" type="text" autocomplete="off" placeholder="Completar nombre del asesor" oninput="updateWifiYesTemplatePreview()" style="display:block;width:100%;box-sizing:border-box;padding:10px;margin:0;border:1px solid #777;border-radius:5px;background:#383838;color:#fff">
+        </div>
+        <div style="display:block;width:100%;margin:0 0 14px">
+          <label for="wifiYesAdvisorUser" style="display:block;margin:0 0 6px"><strong>USUARIO DEL ASESOR</strong></label>
+          <input id="wifiYesAdvisorUser" type="text" autocomplete="off" placeholder="Completar usuario del asesor" oninput="updateWifiYesTemplatePreview()" style="display:block;width:100%;box-sizing:border-box;padding:10px;margin:0;border:1px solid #777;border-radius:5px;background:#383838;color:#fff">
+        </div>
+        <div style="margin:8px 0 14px">
+          <strong style="display:block;margin-bottom:8px">Vista previa de la plantilla completa</strong>
+          <pre id="wifiYesTemplatePreview" style="white-space:pre-wrap;overflow-wrap:anywhere;background:#171717;color:#fff;padding:14px;border-radius:8px;border:1px solid #555;line-height:1.55;margin:0"></pre>
+        </div>
+        <div class="actions"><button class="btn-primary" type="button" onclick="copyWifiYesTemplate()">COPIAR PLANTILLA</button></div>
+      </section>
+      <section class="instruction">
+        <h3 style="margin-top:0">5. CIERRE – TIPIFICACIÓN HELIX</h3>
+        <p><strong>Categoría de resolución:</strong> BO.TEC SOLUCIONADO</p>
+        <p><strong>Clasificación:</strong> EQUIPOS CLARO → WIFI-CONFIGURACION</p>
+      </section>
+      <div class="actions"><button class="btn-primary" onclick="resetFlow()">Finalizar y volver al menú</button></div>
+    `;
+    updateWifiYesTemplatePreview();
+  }
+
+  if (step.type === "hfc_config_wifi_visit_closure") {
+    html += `
+      <div class="alert"><strong>⚠ VISITA TÉCNICA GENERADA</strong><p>${step.instruction}</p></div>
+      <section class="instruction">
+        <h3 style="margin-top:0">1. SPEECH DE CIERRE DE ATENCIÓN</h3>
+        <p>“Estimado cliente, luego de realizar las configuraciones correspondientes, observamos que el inconveniente persiste y el servicio aún no se ha restablecido. Por ello, procederemos a generar una visita técnica para que nuestro personal especializado pueda revisar su servicio y brindarle una solución.”</p>
+        <h3>2. RECOMENDACIÓN DE SERVICIO</h3>
+        <p>“Le recomendamos mantener su router conectado para garantizar la continuidad del servicio y permitir que reciba las actualizaciones automáticas que se realizan durante la madrugada.”</p>
+        <h3>3. RECOMENDACIÓN DE VALOR – MI CLARO</h3>
+        <p>“Recuerde que también cuenta con la aplicación Mi Claro, donde puede consultar sus recibos, revisar sus servicios contratados y realizar gestiones de manera rápida y sencilla, sin necesidad de acercarse a un centro de atención.”</p>
+      </section>
+      <section class="instruction">
+        <h3 style="margin-top:0">4. PLANTILLA – BACKOFFICE HITSS</h3>
+        <div style="display:block;width:100%;margin:0 0 14px">
+          <label for="wifiNoPhone" style="display:block;margin:0 0 6px"><strong>TELÉFONO</strong></label>
+          <input id="wifiNoPhone" type="text" placeholder="Completar teléfono del cliente" oninput="updateWifiNoTemplatePreview()" style="display:block;width:100%;box-sizing:border-box;padding:10px;margin:0;border:1px solid #777;border-radius:5px;background:#383838;color:#fff">
+        </div>
+        <p style="display:block;margin:0 0 14px;line-height:1.55"><strong>PROBLEMA DETECTADO:</strong> NO VISUALIZA SU RED, SIN SERVICIO WI-FI.</p>
+        <p style="display:block;margin:0 0 14px;line-height:1.55"><strong>DESCARTES REALIZADOS:</strong> SE REALIZA BAJA Y ALTA. SE REALIZAN CONFIGURACIONES CON ÉXITO; SIN EMBARGO, EL CLIENTE CONTINÚA SIN VISUALIZAR SU RED WI-FI, POR LO QUE SE GENERA VISITA TÉCNICA.</p>
+        <p style="display:block;margin:0 0 18px;line-height:1.55"><strong>SOLUCIÓN:</strong> SE GENERA VISITA TÉCNICA POR CONFIGURACIÓN WI-FI SIN SOLUCIÓN.</p>
+        <div style="display:block;width:100%;margin:0 0 14px">
+          <label for="wifiNoCallId" style="display:block;margin:0 0 6px"><strong>ID DE LLAMADA</strong></label>
+          <input id="wifiNoCallId" type="text" placeholder="Completar ID de llamada" oninput="updateWifiNoTemplatePreview()" style="display:block;width:100%;box-sizing:border-box;padding:10px;margin:0;border:1px solid #777;border-radius:5px;background:#383838;color:#fff">
+        </div>
+        <div style="display:block;width:100%;margin:0 0 14px">
+          <label for="wifiNoAdvisorName" style="display:block;margin:0 0 6px"><strong>NOMBRE DEL ASESOR</strong></label>
+          <input id="wifiNoAdvisorName" type="text" placeholder="Completar nombre del asesor" oninput="updateWifiNoTemplatePreview()" style="display:block;width:100%;box-sizing:border-box;padding:10px;margin:0;border:1px solid #777;border-radius:5px;background:#383838;color:#fff">
+        </div>
+        <div style="display:block;width:100%;margin:0 0 14px">
+          <label for="wifiNoAdvisorUser" style="display:block;margin:0 0 6px"><strong>USUARIO DEL ASESOR</strong></label>
+          <input id="wifiNoAdvisorUser" type="text" placeholder="Completar usuario del asesor" oninput="updateWifiNoTemplatePreview()" style="display:block;width:100%;box-sizing:border-box;padding:10px;margin:0;border:1px solid #777;border-radius:5px;background:#383838;color:#fff">
+        </div>
+        <div style="margin:8px 0 14px">
+          <strong style="display:block;margin-bottom:8px">Vista previa de la plantilla completa</strong>
+          <pre id="wifiNoTemplatePreview" style="white-space:pre-wrap;overflow-wrap:anywhere;background:#171717;color:#fff;padding:14px;border-radius:8px;border:1px solid #555;line-height:1.55;margin:0"></pre>
+        </div>
+        <div class="actions"><button class="btn-primary" type="button" onclick="copyWifiNoTemplate()">COPIAR PLANTILLA</button></div>
+      </section>
+      <section class="instruction">
+        <h3 style="margin-top:0">5. CIERRE – TIPIFICACIÓN HELIX</h3>
+        <p><strong>Categoría de resolución:</strong> BO.TEC SOT GENERADA</p>
+        <p><strong>Clasificación:</strong> EQUIPOS CLARO → INT-CONFIGURACION</p>
+      </section>
+      <div class="actions"><button class="btn-primary" onclick="resetFlow()">Finalizar y volver al menú</button></div>
+    `;
+    updateWifiNoTemplatePreview();
   }
 
   if (step.type === "hfc_active_pending_visit_siac") {
@@ -3311,6 +3403,51 @@ function updateRecoveredTemplatePreview() {
 function copyRecoveredTemplate() {
   const text = getRecoveredTemplateText();
   if (navigator.clipboard?.writeText) navigator.clipboard.writeText(text);
+}
+
+function getWifiYesTemplateText() {
+  const value = (id) => document.getElementById(id)?.value.trim() || "";
+  return [
+    "BACKOFFICE HITSS",
+    `TELÉFONO: ${value("wifiYesPhone")}`,
+    "PROBLEMA DETECTADO: CLIENTE SIN SERVICIO, NO VISUALIZA SU RED WI-FI.",
+    "DESCARTES REALIZADOS: SE REALIZA BAJA Y ALTA YA QUE SE DETECTA ACTIVO PENDIENTE. POSTERIOR A ELLO SE REALIZAN CONFIGURACIONES, YA QUE EL CLIENTE NO PUEDE VISUALIZAR SU RED. CLIENTE CONFIRMA QUE EL SERVICIO FUNCIONA CORRECTAMENTE.",
+    "SOLUCIÓN: SE REGULARIZA EL ESTADO DEL EQUIPO MEDIANTE BAJA Y ALTA Y CONFIGURACIONES A NIVEL SISTEMA. EL CLIENTE BRINDA LA CONFORMIDAD DEL SERVICIO.",
+    `ID DE LLAMADA: ${value("wifiYesCallId")}`,
+    `NOMBRE DEL ASESOR: ${value("wifiYesAdvisorName")}`,
+    `USUARIO DEL ASESOR: ${value("wifiYesAdvisorUser")}`
+  ].join("\n");
+}
+function updateWifiYesTemplatePreview() {
+  const preview = document.getElementById("wifiYesTemplatePreview");
+  if (preview) preview.textContent = getWifiYesTemplateText();
+}
+function copyWifiYesTemplate() {
+  const value = getWifiYesTemplateText();
+  if (navigator.clipboard?.writeText) navigator.clipboard.writeText(value);
+  updateWifiYesTemplatePreview();
+}
+function getWifiNoTemplateText() {
+  const value = (id) => document.getElementById(id)?.value.trim() || "";
+  return [
+    "BACKOFFICE HITSS",
+    `TELÉFONO: ${value("wifiNoPhone")}`,
+    "PROBLEMA DETECTADO: NO VISUALIZA SU RED, SIN SERVICIO WI-FI.",
+    "DESCARTES REALIZADOS: SE REALIZA BAJA Y ALTA. SE REALIZAN CONFIGURACIONES CON ÉXITO; SIN EMBARGO, EL CLIENTE CONTINÚA SIN VISUALIZAR SU RED WI-FI, POR LO QUE SE GENERA VISITA TÉCNICA.",
+    "SOLUCIÓN: SE GENERA VISITA TÉCNICA POR CONFIGURACIÓN WI-FI SIN SOLUCIÓN.",
+    `ID DE LLAMADA: ${value("wifiNoCallId")}`,
+    `NOMBRE DEL ASESOR: ${value("wifiNoAdvisorName")}`,
+    `USUARIO DEL ASESOR: ${value("wifiNoAdvisorUser")}`
+  ].join("\n");
+}
+function updateWifiNoTemplatePreview() {
+  const preview = document.getElementById("wifiNoTemplatePreview");
+  if (preview) preview.textContent = getWifiNoTemplateText();
+}
+function copyWifiNoTemplate() {
+  const value = getWifiNoTemplateText();
+  if (navigator.clipboard?.writeText) navigator.clipboard.writeText(value);
+  updateWifiNoTemplatePreview();
 }
 
 function getHfcTemplateText() {
