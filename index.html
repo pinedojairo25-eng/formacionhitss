@@ -1943,7 +1943,7 @@ const flows = {
       hfc_activo_conformidad: {
         type: "question", title: "¿El cliente brinda conformidad?",
         description: "Registra si el cliente confirma que el servicio funciona correctamente.",
-        yes: "hfc_activo_conformidad_si", no: "hfc_activo_pendiente_conformidad_no_definir"
+        yes: "hfc_activo_conformidad_si", no: "hfc_activo_visita_siac"
       },
       hfc_activo_conformidad_si: {
         type: "hfc_active_pending_closure", title: "Cierre de atención: solucionado provisión",
@@ -2161,13 +2161,23 @@ const flows = {
         title: "Selecciona el motivo para generar la visita técnica",
         options: [
           { label: "NO SE PUEDE REMOTEAR EL EQUIPO", detail: "No fue posible acceder remotamente al router para realizar las configuraciones.", next: "hfc_wifi_no_remotear_cierre", answer: "No se puede remotear el equipo" },
-          { label: "SE CONFIGURÓ, PERO NO HUBO SOLUCIÓN", detail: "Se realizaron configuraciones remotas, pero el inconveniente persiste.", next: "hfc_wifi_segunda_opcion_pendiente", answer: "Se configuró, pero no hubo solución" }
+          { label: "SE CONFIGURÓ, PERO NO HUBO SOLUCIÓN", detail: "Se realizaron configuraciones remotas, pero el inconveniente persiste.", next: "hfc_config_wifi_visita_siac_botonera2", answer: "Se configuró, pero no hubo solución" }
         ]
       },
       hfc_wifi_no_remotear_cierre: {
         type: "hfc_wifi_visit_closure", status: "warning",
         title: "Cierre de atención – No se puede remotear el equipo",
         instruction: "Se genera una visita técnica porque no fue posible establecer conexión remota con el router."
+      },
+      hfc_config_wifi_visita_siac_botonera2: {
+        type: "hfc_config_wifi_visit_siac_botonera2",
+        title: "Generar visita técnica – Botonera 2",
+        description: "Se realizaron configuraciones desde Escritorio Remoto / TR69 / Dashboard, pero el inconveniente persiste. Registra la SOT en SIAC con la tipificación indicada."
+      },
+      hfc_config_wifi_visita_cierre_botonera2: {
+        type: "hfc_config_wifi_visit_closure_botonera2",
+        title: "Cierre de atención – Visita técnica generada",
+        instruction: "Luego de realizar las configuraciones correspondientes, el inconveniente persiste y se genera una visita técnica."
       },
       hfc_wifi_segunda_opcion_pendiente: {
         type: "result", status: "pending",
@@ -3041,32 +3051,32 @@ NOMBRE Y USUARIO DEL ASESOR:</pre>
       <section class="instruction">
         <h3 style="margin-top:0">2. Plantilla de tipificación</h3>
         <p>Completa manualmente los datos variables y luego utiliza el botón para copiar la plantilla.</p>
-        <label for="hfcPhone"><strong>TELÉFONO</strong></label>
-        <input id="hfcPhone" type="text" placeholder="Ingresa el teléfono" oninput="updateHfcTemplatePreview()" style="display:block;width:100%;padding:10px;margin:6px 0 12px;border:1px solid #777;border-radius:6px">
-        <label for="hfcProblem"><strong>PROBLEMA DETECTADO</strong></label>
-        <textarea id="hfcProblem" placeholder="Describe el problema detectado" oninput="updateHfcTemplatePreview()" rows="2" style="display:block;width:100%;padding:10px;margin:6px 0 12px;border:1px solid #777;border-radius:6px"></textarea>
-        <label for="hfcChecks"><strong>DESCARTES REALIZADOS</strong></label>
-        <textarea id="hfcChecks" placeholder="Detalla los descartes realizados" oninput="updateHfcTemplatePreview()" rows="3" style="display:block;width:100%;padding:10px;margin:6px 0 12px;border:1px solid #777;border-radius:6px"></textarea>
-        <label for="hfcSolution"><strong>SOLUCIÓN</strong></label>
-        <textarea id="hfcSolution" placeholder="Describe la solución aplicada" oninput="updateHfcTemplatePreview()" rows="2" style="display:block;width:100%;padding:10px;margin:6px 0 12px;border:1px solid #777;border-radius:6px"></textarea>
-        <label for="hfcCallId"><strong>ID DE LLAMADA</strong></label>
-        <input id="hfcCallId" type="text" placeholder="Ingresa el ID de llamada" oninput="updateHfcTemplatePreview()" style="display:block;width:100%;padding:10px;margin:6px 0 12px;border:1px solid #777;border-radius:6px">
-        <label for="hfcAdvisorName"><strong>NOMBRE DEL ASESOR</strong></label>
-        <input id="hfcAdvisorName" type="text" placeholder="Escribe tu nombre" oninput="updateHfcTemplatePreview()" style="display:block;width:100%;padding:10px;margin:6px 0 12px;border:1px solid #777;border-radius:6px">
-        <label for="hfcAdvisorUser"><strong>USUARIO DEL ASESOR</strong></label>
-        <input id="hfcAdvisorUser" type="text" placeholder="Escribe tu usuario" oninput="updateHfcTemplatePreview()" style="display:block;width:100%;padding:10px;margin:6px 0 12px;border:1px solid #777;border-radius:6px">
-        <pre id="hfcTemplatePreview" style="white-space:pre-wrap;overflow-wrap:anywhere;background:#171717;color:#fff;padding:14px;border-radius:8px;border:1px solid #555">BACKOFFICE HITSS
-TELEFONO:
-PROBLEMA DETECTADO:
-DESCARTES REALIZADOS:
-SOLUCION:
+        <label for="hfcWifiYesPhone"><strong>TELÉFONO</strong></label>
+        <input id="hfcWifiYesPhone" type="text" placeholder="Ingresa el teléfono" oninput="updateHfcWifiYesTemplatePreview()" style="display:block;width:100%;padding:10px;margin:6px 0 12px;border:1px solid #777;border-radius:6px">
+        <label for="hfcWifiYesProblem"><strong>PROBLEMA DETECTADO</strong></label>
+        <textarea id="hfcWifiYesProblem" rows="2" readonly style="display:block;width:100%;padding:10px;margin:6px 0 12px;border:1px solid #777;border-radius:6px; background:#f5f5f5; color:#222222 !important; -webkit-text-fill-color:#222222 !important; background:#f5f5f5 !important">CLIENTE REPORTA INCONVENIENTE DE SIN SERVICIO.</textarea>
+        <label for="hfcWifiYesChecks"><strong>DESCARTES REALIZADOS</strong></label>
+        <textarea id="hfcWifiYesChecks" rows="2" readonly style="display:block;width:100%;padding:10px;margin:6px 0 12px;border:1px solid #777;border-radius:6px; background:#f5f5f5; color:#222222 !important; -webkit-text-fill-color:#222222 !important; background:#f5f5f5 !important">SE REALIZA REINICIO A NIVEL SISTEMA</textarea>
+        <label for="hfcWifiYesSolution"><strong>SOLUCIÓN</strong></label>
+        <textarea id="hfcWifiYesSolution" rows="2" readonly style="display:block;width:100%;padding:10px;margin:6px 0 12px;border:1px solid #777;border-radius:6px; background:#f5f5f5; color:#222222 !important; -webkit-text-fill-color:#222222 !important; background:#f5f5f5 !important">CLIENTE BRINDA CONFORMIDAD</textarea>
+        <label for="hfcWifiYesCallId"><strong>ID DE LLAMADA</strong></label>
+        <input id="hfcWifiYesCallId" type="text" placeholder="Ingresa el ID de llamada" oninput="updateHfcWifiYesTemplatePreview()" style="display:block;width:100%;padding:10px;margin:6px 0 12px;border:1px solid #777;border-radius:6px">
+        <label for="hfcWifiYesAdvisorName"><strong>NOMBRE DEL ASESOR</strong></label>
+        <input id="hfcWifiYesAdvisorName" type="text" placeholder="Escribe tu nombre" oninput="updateHfcWifiYesTemplatePreview()" style="display:block;width:100%;padding:10px;margin:6px 0 12px;border:1px solid #777;border-radius:6px">
+        <label for="hfcWifiYesAdvisorUser"><strong>USUARIO DEL ASESOR</strong></label>
+        <input id="hfcWifiYesAdvisorUser" type="text" placeholder="Escribe tu usuario" oninput="updateHfcWifiYesTemplatePreview()" style="display:block;width:100%;padding:10px;margin:6px 0 12px;border:1px solid #777;border-radius:6px">
+        <pre id="hfcWifiYesTemplatePreview" style="white-space:pre-wrap;overflow-wrap:anywhere;background:#171717;color:#fff;padding:14px;border-radius:8px;border:1px solid #555">BACKOFFICE HITSS
+TELÉFONO:
+PROBLEMA DETECTADO: CLIENTE REPORTA INCONVENIENTE DE SIN SERVICIO.
+DESCARTES REALIZADOS: SE REALIZA REINICIO A NIVEL SISTEMA
+SOLUCIÓN: CLIENTE BRINDA CONFORMIDAD
 ID DE LLAMADA:
 NOMBRE DEL ASESOR:
 USUARIO DEL ASESOR:</pre>
         <div class="actions">
-          <button class="btn-primary" type="button" onclick="copyHfcTemplate()">Copiar plantilla</button>
+          <button class="btn-primary" type="button" onclick="copyHfcWifiYesTemplate()">Copiar plantilla</button>
         </div>
-        <small>El teléfono, ID de llamada, nombre y usuario del asesor se completan manualmente. No se autocompletan desde Helix.</small>
+        <small>El teléfono, ID de llamada, nombre y usuario del asesor se completan manualmente.</small>
       </section>
 
       <section class="instruction">
@@ -3256,6 +3266,76 @@ USUARIO DEL ASESOR:</pre>
       <div class="actions"><button class="btn-primary" onclick="resetFlow()">Finalizar y volver al menú</button></div>
     `;
     updateWifiNoTemplatePreview();
+  }
+
+  if (step.type === "hfc_config_wifi_visit_siac_botonera2") {
+    html += `
+      <div class="alert"><strong>⚠ GENERAR VISITA TÉCNICA</strong><p>${step.description}</p></div>
+      <section class="instruction">
+        <h3 style="margin-top:0">1. TIPIFICACIÓN DEL MOTIVO DE LA SOT – SIAC</h3>
+        <p><strong>Tipo de trabajo:</strong> HFC - MANTENIMIENTO</p>
+        <p><strong>Subtipo de trabajo:</strong> MANTENIMIENTO HFC</p>
+        <p><strong>Tipo de servicio:</strong> INTERNET</p>
+        <p><strong>Motivo SOT:</strong> INT - SIN SERVICIO CONFIGURACIÓN WIFI SIN SOLUCIÓN</p>
+        <p><strong>Fecha de visita:</strong> seleccionar fecha (DD/MM/AAAA)</p>
+        <p><strong>Horario:</strong> seleccionar horario disponible</p>
+      </section>
+      <div class="actions">
+        <button class="btn-primary" onclick="goTo('hfc_config_wifi_visita_cierre_botonera2','SOT registrada · Continuar')">CONTINUAR →</button>
+      </div>
+    `;
+  }
+
+  if (step.type === "hfc_config_wifi_visit_closure_botonera2") {
+    html += `
+      <div class="alert"><strong>✓ VISITA TÉCNICA GENERADA</strong><p>${step.instruction}</p></div>
+      <section class="instruction">
+        <h3 style="margin-top:0">2. SPEECH DE CIERRE DE ATENCIÓN</h3>
+        <p>“Estimado cliente, luego de realizar las configuraciones correspondientes, observamos que el inconveniente persiste y el servicio aún no se ha restablecido. Por ello, procederemos a generar una visita técnica para que nuestro personal especializado pueda revisar su servicio y brindarle una solución.”</p>
+        <h3>3. RECOMENDACIÓN DE SERVICIO</h3>
+        <p>“Le recomendamos mantener su router conectado para garantizar la continuidad del servicio y permitir que reciba las actualizaciones automáticas que se realizan durante la madrugada.”</p>
+        <h3>4. RECOMENDACIÓN DE VALOR – MI CLARO</h3>
+        <p>“Recuerde que también cuenta con la aplicación Mi Claro, donde puede consultar sus recibos, revisar sus servicios contratados y realizar gestiones de manera rápida y sencilla, sin necesidad de acercarse a un centro de atención.”</p>
+      </section>
+      <section class="instruction">
+        <h3 style="margin-top:0">5. PLANTILLA – BACKOFFICE HITSS</h3>
+        <div style="display:block;width:100%;margin:0 0 14px">
+          <label for="b2WifiPhone" style="display:block;margin:0 0 6px"><strong>TELÉFONO</strong></label>
+          <input id="b2WifiPhone" type="text" autocomplete="off" placeholder="Campo a rellenar" oninput="updateB2WifiTemplate()" style="display:block;width:100%;box-sizing:border-box;padding:10px;margin:0;border:1px solid #777;border-radius:5px;background:#383838;color:#fff">
+        </div>
+        <p style="display:block;margin:0 0 14px;line-height:1.55"><strong>PROBLEMA DETECTADO:</strong> NO, CLIENTE NO LOGRA CONECTARSE A SU RED WI-FI, NO VISUALIZA SU RED.</p>
+        <p style="display:block;margin:0 0 14px;line-height:1.55"><strong>DESCARTES REALIZADOS:</strong> REINICIO A NIVEL SISTEMA, SE REALIZARON CONFIGURACIONES DESDE ESCRITORIO REMOTO / TR69 / DASHBOARD, PROBLEMA PERSISTE.</p>
+        <p style="display:block;margin:0 0 18px;line-height:1.55"><strong>SOLUCIÓN:</strong> SE GENERA VISITA.</p>
+        <div style="display:block;width:100%;margin:0 0 14px">
+          <label for="b2WifiCallId" style="display:block;margin:0 0 6px"><strong>ID DE LLAMADA</strong></label>
+          <input id="b2WifiCallId" type="text" autocomplete="off" placeholder="Campo a rellenar" oninput="updateB2WifiTemplate()" style="display:block;width:100%;box-sizing:border-box;padding:10px;margin:0;border:1px solid #777;border-radius:5px;background:#383838;color:#fff">
+        </div>
+        <div style="display:block;width:100%;margin:0 0 14px">
+          <label for="b2WifiSot" style="display:block;margin:0 0 6px"><strong>NÚMERO DE SOT</strong></label>
+          <input id="b2WifiSot" type="text" autocomplete="off" placeholder="Campo a rellenar" oninput="updateB2WifiTemplate()" style="display:block;width:100%;box-sizing:border-box;padding:10px;margin:0;border:1px solid #777;border-radius:5px;background:#383838;color:#fff">
+        </div>
+        <div style="display:block;width:100%;margin:0 0 14px">
+          <label for="b2WifiAdvisorName" style="display:block;margin:0 0 6px"><strong>NOMBRE DEL ASESOR</strong></label>
+          <input id="b2WifiAdvisorName" type="text" autocomplete="off" placeholder="Campo a rellenar" oninput="updateB2WifiTemplate()" style="display:block;width:100%;box-sizing:border-box;padding:10px;margin:0;border:1px solid #777;border-radius:5px;background:#383838;color:#fff">
+        </div>
+        <div style="display:block;width:100%;margin:0 0 14px">
+          <label for="b2WifiAdvisorUser" style="display:block;margin:0 0 6px"><strong>USUARIO DEL ASESOR</strong></label>
+          <input id="b2WifiAdvisorUser" type="text" autocomplete="off" placeholder="Campo a rellenar" oninput="updateB2WifiTemplate()" style="display:block;width:100%;box-sizing:border-box;padding:10px;margin:0;border:1px solid #777;border-radius:5px;background:#383838;color:#fff">
+        </div>
+        <div style="margin:8px 0 14px">
+          <strong style="display:block;margin-bottom:8px">Vista previa de la plantilla completa</strong>
+          <pre id="b2WifiTemplatePreview" style="white-space:pre-wrap;overflow-wrap:anywhere;background:#171717;color:#fff;padding:14px;border-radius:8px;border:1px solid #555;line-height:1.55;margin:0"></pre>
+        </div>
+        <div class="actions"><button class="btn-primary" type="button" onclick="copyB2WifiTemplate()">COPIAR PLANTILLA</button></div>
+      </section>
+      <section class="instruction">
+        <h3 style="margin-top:0">6. CIERRE – TIPIFICACIÓN HELIX</h3>
+        <p><strong>Categoría de resolución:</strong> BO.TEC SOT GENERADA</p>
+        <p><strong>Clasificación:</strong> EQUIPOS CLARO → INT-CONFIGURACION</p>
+      </section>
+      <div class="actions"><button class="btn-primary" onclick="resetFlow()">Finalizar y volver al menú</button></div>
+    `;
+    updateB2WifiTemplate();
   }
 
   if (step.type === "hfc_active_pending_visit_siac") {
@@ -3599,6 +3679,37 @@ function copyWifiYesTemplate() {
   if (navigator.clipboard?.writeText) navigator.clipboard.writeText(value);
   updateWifiYesTemplatePreview();
 }
+function getB2WifiTemplateText() {
+  const value = (id) => document.getElementById(id)?.value.trim() || "";
+  return [
+    "BACKOFFICE HITSS",
+    `TELÉFONO: ${value("b2WifiPhone")}`,
+    "PROBLEMA DETECTADO: NO, CLIENTE NO LOGRA CONECTARSE A SU RED WI-FI, NO VISUALIZA SU RED.",
+    "DESCARTES REALIZADOS: REINICIO A NIVEL SISTEMA, SE REALIZARON CONFIGURACIONES DESDE ESCRITORIO REMOTO / TR69 / DASHBOARD, PROBLEMA PERSISTE.",
+    "SOLUCIÓN: SE GENERA VISITA.",
+    `ID DE LLAMADA: ${value("b2WifiCallId")}`,
+    `NÚMERO DE SOT: ${value("b2WifiSot")}`,
+    `NOMBRE DEL ASESOR: ${value("b2WifiAdvisorName")}`,
+    `USUARIO DEL ASESOR: ${value("b2WifiAdvisorUser")}`
+  ].join("\n");
+}
+function updateB2WifiTemplate() {
+  const preview = document.getElementById("b2WifiTemplatePreview");
+  if (preview) preview.textContent = getB2WifiTemplateText();
+}
+function copyB2WifiTemplate() {
+  const value = getB2WifiTemplateText();
+  if (navigator.clipboard?.writeText) {
+    navigator.clipboard.writeText(value).then(() => {
+      const button = document.querySelector('button[onclick="copyB2WifiTemplate()"]');
+      if (button) button.textContent = "✓ PLANTILLA COPIADA";
+    }).catch(() => alert("No se pudo copiar automáticamente. Selecciona el texto de la plantilla y cópialo manualmente."));
+  } else {
+    alert("No se pudo copiar automáticamente. Selecciona el texto de la plantilla y cópialo manualmente.");
+  }
+  updateB2WifiTemplate();
+}
+
 function getWifiNoTemplateText() {
   const value = (id) => document.getElementById(id)?.value.trim() || "";
   return [
@@ -3620,6 +3731,36 @@ function copyWifiNoTemplate() {
   const value = getWifiNoTemplateText();
   if (navigator.clipboard?.writeText) navigator.clipboard.writeText(value);
   updateWifiNoTemplatePreview();
+}
+
+function getHfcWifiYesTemplateText() {
+  const value = id => document.getElementById(id)?.value.trim() || "";
+  return [
+    "BACKOFFICE HITSS",
+    `TELÉFONO: ${value("hfcWifiYesPhone")}`,
+    "PROBLEMA DETECTADO: CLIENTE REPORTA INCONVENIENTE DE SIN SERVICIO.",
+    "DESCARTES REALIZADOS: SE REALIZA REINICIO A NIVEL SISTEMA",
+    "SOLUCIÓN: CLIENTE BRINDA CONFORMIDAD",
+    `ID DE LLAMADA: ${value("hfcWifiYesCallId")}`,
+    `NOMBRE DEL ASESOR: ${value("hfcWifiYesAdvisorName")}`,
+    `USUARIO DEL ASESOR: ${value("hfcWifiYesAdvisorUser")}`
+  ].join("\n");
+}
+function updateHfcWifiYesTemplatePreview() {
+  const preview = document.getElementById("hfcWifiYesTemplatePreview");
+  if (preview) preview.textContent = getHfcWifiYesTemplateText();
+}
+function copyHfcWifiYesTemplate() {
+  const template = getHfcWifiYesTemplateText();
+  updateHfcWifiYesTemplatePreview();
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(template).then(() => {
+      const button = document.querySelector('button[onclick="copyHfcWifiYesTemplate()"]');
+      if (button) button.textContent = "✓ Plantilla copiada";
+    }).catch(() => fallbackCopyHfcTemplate(template));
+  } else {
+    fallbackCopyHfcTemplate(template);
+  }
 }
 
 function getHfcTemplateText() {
